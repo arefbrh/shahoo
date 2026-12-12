@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-12 — Owner Oil Guide direction and deferred scope
+
+- Record the complete encyclopedia as shared knowledge and the intended progressive guide's three catalog-oil results; distinguish the new decision from the older all-41 implementation baseline.
+- Defer substantial engine/question/UI design until infrastructure readiness and final release audit. No application, data approval, feature flag or service change.
+
 ## 2026-12-12 — Fresh Windows database setup safeguards
 
 - Make the fresh-install helper require typed target confirmation and refuse existing role/database names instead of resetting operator credentials.
