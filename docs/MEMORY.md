@@ -35,6 +35,8 @@ New agents add one row. A name or model label never grants permissions.
 | D-013 · 2026-12-07 | Guest checkout stays on; default guest stock hold 60 min, signed-in 24 h (T11, GH #31). | Active |
 | D-014 · 2026-12-11 | Prioritize the six-package local code/release roadmap; exclude VPS, real Sandbox and external API acceptance from this round's progress denominator. Keep actual release gates and required CI intact; reuse unchanged evidence and run focused checks during work. Owner cadence: one full local checkpoint after five merged PRs/five accepted Issues or before release; preserve required PR CI. | Active for this round |
 
+| D-015 · 2026-12-12 | O-OWNER: keep the complete encyclopedia as shared reusable knowledge; the intended Oil Guide progressively narrows questions to three ranked oils from the store catalog through explicit mappings. This supersedes the older catalog-independent output requirement, not the knowledge universe or safety gates. Engine/questions/UI are not final; defer substantial redesign until infrastructure is ready and final release audit approaches. Record now; no engine change/activation/import approval. | Active; deferred implementation, guide §0 / #37 |
+
 Superseded: D-005/D-006 (routine choices about this file's old format), replaced by D-011.
 
 ## Session log
@@ -81,3 +83,5 @@ Superseded: D-005/D-006 (routine choices about this file's old format), replaced
 | W-043 · 2026-12-12 | O-OWNER → A-ORIGIN-73 | Continued final local package T40: authenticated-account coupon preview/status feedback, private PNG/XLSX and keyboard/receipt checks; shared the existing cold-cache/hydration/network fixture with Oil Guide mobile QA. Preserve atomic placement and all external gates; use focused local checks after the PR #111 full checkpoint, with required exact-head CI intact. | STATUS §2; T40 PR |
 
 | W-044 · 2026-12-12 | O-OWNER → A-ORIGIN-73 | Verified main 751cd768 and all final #112 checks; local roadmap 6/6 complete. Continued #16/T41 with fresh-only Windows DB creation, typed confirmation, collision non-mutation, operator-secret cleanup and a native disposable-CI matrix; actual owner-host criteria stay open. | #16; Windows guide; STATUS §2 |
+
+| W-045 · 2026-12-12 | O-OWNER → A-ORIGIN-73 | Recorded D-015 without changing engine/tests or approvals; preserved historical all-41 behavior as the implementation baseline and prepared a targeted owner-VPS operational test handoff. | Oil Guide §0; #37; STATUS |

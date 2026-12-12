@@ -7,11 +7,28 @@
 **Related Issue:** [#37 — Oil Encyclopedia integration](https://github.com/shahoo-workspace/shahoo/issues/37)  
 **Source database:** SHAHOO Oil Encyclopedia v3.2 (41 canonical oils)
 
+> **Current controlling direction — 2026-12-12:** Section 0 records the owner's latest product decision and supersedes contradictory candidate-pool/output requirements below. Existing code/tests still implement the earlier baseline; this documentation update does not redesign or enable the engine.
+
+## 0. Owner direction: shared knowledge, catalog recommendations, deferred design
+
+Decision maker: **O-OWNER**, recorded by **A-ORIGIN-73** on 2026-12-12; see MEMORY D-015 and Issue #37.
+
+- Keep the complete encyclopedia as a reusable knowledge source in our data, usable by multiple future consumers. Do not shrink the knowledge bank to the current catalog or copy independent, drifting knowledge blobs into each feature. Make access straightforward through the existing isolated, read-only boundary, preserving canonical IDs, source/provenance and safety/publication gates.
+- For the intended customer Oil Guide, progressively ask relevant questions and use structured encyclopedia relationships to select the next relevant path and narrow the match. One oil can relate to several contexts (for example hair roots, skin and topical use); relationships and safety qualifications must come from reviewed source data, not inferred names or newly invented benefits.
+- The owner's requested final output is **three distinct oils from SHAHOO's product catalog**, ordered by closeness to the customer's needs. This supersedes the older requirement to recommend all 41 oils independently of storefront mapping. The complete knowledge universe remains separate from the catalog output universe. Match catalog entries by explicit canonical product/oil mappings; do not silently infer them.
+- Stock/out-of-stock policy, handling fewer than three eligible catalog oils, score design, adaptive-question logic, question wording/order and final UI are **not finalized**. Do not invent extra results or weaken safety gates to force a count of three; resolve these design details in the later specification.
+- **Defer the substantial engine/data-model/questionnaire/UI work** until site infrastructure is ready and the project approaches its final pre-release audit. This is a recorded future scope, not an instruction to start that redesign, import/approve real data, switch feature flags or deploy now. Continue infrastructure and outstanding host acceptance first.
+- The owner describes the encyclopedia as broadly complete; this is owner-provided context, not independent verification of every property, source or medical claim. Later work must verify coverage and approvals before customer-facing recommendations or usage guidance.
+
+Current implementation remains the tested earlier all-canonical-oil ranker with separate optional commerce metadata. Its tests and publication/read-only gates stay intact until the deferred catalog-focused specification is implemented and verified. Completion of the earlier six-package local roadmap does not mean this newly clarified product design is implemented.
+
 > **Reading boundary — 2026-12-03:** Sections 1–10 preserve the original requirements and pre-implementation handoff, including historical future-tense instructions. Section 11 records the merged guided implementation; section 12 records the dated reducer/import checkpoint; section 13 supersedes the closed-questionnaire requirement for taxonomy selection only. Do not treat the original redesign instructions or dated operational snapshot as evidence that the questionnaire remains unimplemented or that a live database was just verified.
 
 ---
 
 ## 1. Owner's clarified product direction
+
+> Historical direction from 2026-11-27; section 0 supersedes conflicting output/candidate requirements.
 
 The current implementation is a useful technical baseline, but **its current visual design and interaction are not the desired final customer experience**. Keep the existing work in GitHub and do not discard it. The next agent is expected to study it, preserve reusable architecture and data work, and substantially improve the customer-facing experience.
 
@@ -52,6 +69,8 @@ Relevant source paths in the current branch include:
 Do not assume the current layout, landing-page hierarchy, card design, or two-experience split is the owner's final preference. Rework the interaction around the customer recommendation journey.
 
 ## 3. The 41-oil candidate pool — a critical requirement
+
+> Historical requirement and current code baseline; it is superseded as future product direction by section 0.
 
 The candidate set must be the canonical 41 oils from the encyclopedia, not the current three storefront oil products.
 
