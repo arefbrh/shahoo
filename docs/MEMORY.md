@@ -37,6 +37,7 @@ New agents add one row. A name or model label never grants permissions.
 | D-014 · 2026-12-11 | Prioritize the six-package local code/release roadmap; exclude VPS, real Sandbox and external API acceptance from this round's progress denominator. Keep actual release gates and required CI intact; reuse unchanged evidence and run focused checks during work. Owner cadence: one full local checkpoint after five merged PRs/five accepted Issues or before release; preserve required PR CI. | Active for this round |
 
 | D-015 · 2026-12-12 | O-OWNER: keep the complete encyclopedia as shared reusable knowledge; the intended Oil Guide progressively narrows questions to three ranked oils from the store catalog through explicit mappings. This supersedes the older catalog-independent output requirement, not the knowledge universe or safety gates. Engine/questions/UI are not final; defer substantial redesign until infrastructure is ready and final release audit approaches. Record now; no engine change/activation/import approval. | Active; deferred implementation, guide §0 / #37 |
+| D-016 · 2026-12-13 | O-OWNER explicitly authorized A-CODEX-WINDOWS-CONTINUE to review/merge PR #115 and continue the next private owner-VPS preparation phase. This is task-specific; it does not transfer D-004 or grant standing merges, Production operations, live-provider activation, public networking or reboot. | PR #115 merged; private native-DB phase executed |
 
 Superseded: D-005/D-006 (routine choices about this file's old format), replaced by D-011.
 
@@ -96,3 +97,5 @@ Superseded: D-005/D-006 (routine choices about this file's old format), replaced
 | W-049 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Owner authorized browser-package publication and worker-failure repair; preserved local source commit, verified missing shell prerequisite and four focused passes; no merge/deployment/host provisioning approval inferred. | Browser-readiness PR; STATUS §2.2 |
 
 | W-050 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Owner authorized elevated-child symlink investigation; two guards passed, ten Linux fixtures remained unsupported on native Windows; fixed setup cleanup/diagnostics with assertions preserved. | PR #115; #16; STATUS §2.2 |
+
+| W-051 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Reviewed/merged #115; prepared native disposable PostgreSQL, protected operator config, roles, 25 migrations/idempotency and private app health; stopped app/DB, retained restricted lab artifacts and a policy-blocked temporary-secret cleanup. | #16/#23; STATUS §2.2 |
