@@ -18,6 +18,29 @@ Use the merged integration commit from GitHub, not the old `7d8f419` lab checkou
 
 Post sanitized results to the existing Issues #16/#23/#26/#27/#28 and #94 as applicable. Keep actual provider/Sandbox, operator alert receipt, WAF and Production acceptance separate. Keep attributed host observations in STATUS and Issue #16; use this guide for procedures, not per-run transcripts.
 
+### Shell-dependent checks on Windows
+
+The four `scripts/worker-loop.test.mjs` cases invoke POSIX `sh`, including on Windows. Before running them, make the existing verified Git for Windows shell available on the **test process PATH**. `spawnSync sh ENOENT` / a null exit status means the shell did not launch; it is not a worker validation result. In PowerShell, use the actual existing portable-Git path and preserve the caller environment:
+
+```powershell
+$shahooPreviousPath = $env:PATH
+try {
+  $shahooGitShellDir = 'C:\ShahooLab\tools\PortableGit\usr\bin' # existing verified installation
+  if (-not (Test-Path -LiteralPath (Join-Path $shahooGitShellDir 'sh.exe'))) {
+    throw 'The verified Git shell is missing; locate the existing installation first.'
+  }
+  $env:PATH = "$shahooGitShellDir;$shahooPreviousPath"
+  node --test scripts/worker-loop.test.mjs
+  if ($LASTEXITCODE -ne 0) { throw 'Worker validation tests failed.' }
+} finally {
+  $env:PATH = $shahooPreviousPath
+}
+```
+
+This does not establish scheduled-worker or service acceptance. Linux backup/restore fixtures additionally require their GNU/POSIX environment.
+
+The private commerce/Oil Guide harnesses use a 25-second DOMContentLoaded navigation deadline and require a successful final document response plus expected UI. React hydration normally has 15 seconds; only the known cold admin form, second sandbox approval and first Oil Guide choice have 45 seconds. Preserve the overall 300-second commerce deadline, network restrictions, assertions and cleanup; diagnose slower runs rather than increasing all timeouts.
+
 ### Private-lab process boundaries
 
 - Check identity, elevation and execution policy inside the actual child doing the work. An authorized operator may use a separately elevated child for protected configuration/bootstrap; that does not elevate the regular command tool or runtime. Never change policy or use Bypass. UAC `RunAs` and redirected stdout/stderr are incompatible parameter sets; a reviewed child script may write sanitized metadata to a private lab log instead. Paths containing spaces must be quoted correctly.

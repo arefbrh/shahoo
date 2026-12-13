@@ -15,6 +15,7 @@ Current state and the work queue live in [STATUS.md](STATUS.md); engineering dec
 | `A-ORIGIN-73` | ChatGPT/Codex originating agent continuing GitHub integration on 2026-12-11 (exact model not verifiable). |
 | `A-CLAUDE-CODE` | Claude Code agent, offline ZIP sessions from 2026-12-05. |
 | `A-CODEX-HOST-VERIFY` | Separate private-VPS verification agent, 2026-12-11–12; no inherited D-004 permission. |
+| `A-CODEX-WINDOWS-CONTINUE` | Current Windows continuation agent, 2026-12-13; no inherited D-004 permission. |
 
 New agents add one row. A name or model label never grants permissions.
 
@@ -85,3 +86,11 @@ Superseded: D-005/D-006 (routine choices about this file's old format), replaced
 | W-044 · 2026-12-12 | O-OWNER → A-ORIGIN-73 | Verified main 751cd768 and all final #112 checks; local roadmap 6/6 complete. Continued #16/T41 with fresh-only Windows DB creation, typed confirmation, collision non-mutation, operator-secret cleanup and a native disposable-CI matrix; actual owner-host criteria stay open. | #16; Windows guide; STATUS §2 |
 
 | W-045 · 2026-12-12 | O-OWNER → A-ORIGIN-73 | Recorded D-015 without changing engine/tests or approvals; preserved historical all-41 behavior as the implementation baseline and prepared a targeted owner-VPS operational test handoff. | Oil Guide §0; #37; STATUS |
+
+| W-046 · 2026-12-12 | O-OWNER → A-CODEX-HOST-VERIFY | Fresh-main Windows install/build; native PostgreSQL blocked before launch, with host acceptance retained. | #16/#23; STATUS §2.2 |
+
+| W-047 · 2026-12-12 | O-OWNER → A-CODEX-HOST-VERIFY | Focused checks passed; initial browser navigation failed; preserved cleanup and provisioning boundaries. | #16/#26; STATUS §2.2 |
+
+| W-048 · 2026-12-12 | O-OWNER → A-CODEX-HOST-VERIFY | Diagnosed cold navigation and adjusted bounded readiness; final synthetic Edge campaigns passed, earlier failures retained. | #16/#37; STATUS §2.2 |
+
+| W-049 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Owner authorized browser-package publication and worker-failure repair; preserved local source commit, verified missing shell prerequisite and four focused passes; no merge/deployment/host provisioning approval inferred. | Browser-readiness PR; STATUS §2.2 |

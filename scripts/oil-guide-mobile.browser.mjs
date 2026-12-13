@@ -18,12 +18,19 @@ export async function verifyOilGuideMobile(page, origin) {
   };
   page.on("request", countPost);
   try {
-    await page.goto(`${url.origin}/oil-guide`, { waitUntil: "networkidle" });
+    const response = await page.goto(`${url.origin}/oil-guide`, {
+      waitUntil: "domcontentloaded",
+      timeout: 25000,
+    });
+    assert.ok(
+      response && response.status() >= 200 && response.status() < 300,
+      "Oil Guide navigation must return a successful document response",
+    );
     const categories = page.getByTestId("oil-category-choices");
     const choices = categories.getByRole("button");
     await categories.waitFor();
     assert.equal(await choices.count(), 5);
-    await hydrated(choices.first(), "onClick");
+    await hydrated(choices.first(), "onClick", 45000);
     // Real touch/click coordinates, not force-clicks: expose the persistent Next anchor bug.
     for (const index of [0, 1]) {
       await choices.nth(index).scrollIntoViewIfNeeded();
