@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-13 — Private native PostgreSQL host preparation
+
+- Complete the owner-authorized merge of #115 and advance the private Windows lab through native PostgreSQL roles, guarded migrations/idempotency, smoke, operator ACL denial and loopback app health. Reuse the unchanged application build and prior successful suites.
+- Keep interactive fresh-create/bootstrap helper acceptance, actual services/tasks, recovery and public release gates open; stop temporary app/DB processes and retain restricted lab artifacts, including a policy-blocked temporary-secret deletion.
+
 ## 2026-12-13 — Bounded browser readiness and worker test prerequisites
 
 - Wait for a successful document and React-ready UI in the isolated commerce/Oil Guide harnesses; retain bounded navigation/hydration deadlines, network guards and cleanup.
