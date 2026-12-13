@@ -80,8 +80,13 @@ if (-not $existing) {
 }
 Set-Service -Name $ServiceName -DisplayName $DisplayName -ErrorAction Stop
 if ((Get-Service -Name $ServiceName).DisplayName -cne $DisplayName) { throw "Service display-name readback failed." }
-Invoke-Nssm @("set", $ServiceName, "ObjectName", "NT SERVICE\$ServiceName", "")
+# Preserve the NULL password required by virtual accounts in PowerShell 7 too.
+Invoke-Nssm @("set", $ServiceName, "ObjectName", "NT SERVICE\$ServiceName")
+if ((Get-CimInstance Win32_Service -Filter "Name='$ServiceName'").StartName -ine "NT SERVICE\$ServiceName") {
+    throw "Proxy service identity readback failed; leave the service stopped."
+}
 Set-ShahooServiceReleaseBinding -Name $ServiceName -Application $CaddyPath -Directory $ProjectRoot -Arguments "run --config `"$ConfigPath`" --adapter caddyfile"
+Protect-ShahooServiceRegistry $ServiceName
 Invoke-Nssm @("set", $ServiceName, "Description", "SHAHOO Caddy reverse proxy and automatic HTTPS")
 Invoke-Nssm @("set", $ServiceName, "Start", "SERVICE_AUTO_START")
 Invoke-Nssm @("set", $ServiceName, "AppExit", "Default", "Restart")
@@ -92,9 +97,8 @@ Invoke-Nssm @("set", $ServiceName, "AppRotateFiles", "1")
 Invoke-Nssm @("set", $ServiceName, "AppRotateOnline", "1")
 Invoke-Nssm @("set", $ServiceName, "AppRotateBytes", "10485760")
 Invoke-Nssm @("set", $ServiceName, "AppEnvironmentExtra", "APP_DOMAIN=$domain", "XDG_DATA_HOME=$LogsPath\data", "XDG_CONFIG_HOME=$LogsPath\config")
-Protect-ShahooServiceRegistry $ServiceName
-Invoke-Nssm @("start", $ServiceName)
-$service = Get-Service -Name $ServiceName
+$service = Get-Service -Name $ServiceName -ErrorAction Stop
+$service.Start()
 $service.WaitForStatus("Running", [TimeSpan]::FromSeconds(30))
 if ($service.Status -ne "Running") { throw "Caddy service did not reach Running state." }
 Write-Host "Caddy service '$ServiceName' is running for $domain. Verify DNS, firewall, HTTPS issuance and renewal."

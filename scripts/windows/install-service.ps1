@@ -76,8 +76,14 @@ if (-not $existing) {
 # SCM selects the exact key. Do not use NSSM to change a possibly shared label.
 Set-Service -Name $ServiceName -DisplayName $DisplayName -ErrorAction Stop
 if ((Get-Service -Name $ServiceName).DisplayName -cne $DisplayName) { throw "Service display-name readback failed." }
-Invoke-Nssm @("set", $ServiceName, "ObjectName", "NT SERVICE\$ServiceName", "")
+# A virtual account requires a NULL password, not an explicitly empty string.
+# PowerShell 7 preserves empty native arguments; Windows PowerShell dropped them.
+Invoke-Nssm @("set", $ServiceName, "ObjectName", "NT SERVICE\$ServiceName")
+if ((Get-CimInstance Win32_Service -Filter "Name='$ServiceName'").StartName -ine "NT SERVICE\$ServiceName") {
+    throw "Service identity readback failed; leave the service stopped."
+}
 Set-ShahooServiceReleaseBinding -Name $ServiceName -Application $nodeExe -Directory $ProjectRoot -Arguments "`"$serverMjs`""
+Protect-ShahooServiceRegistry $ServiceName
 Invoke-Nssm @("set", $ServiceName, "Description", "SHAHOO self-hosted storefront")
 Invoke-Nssm @("set", $ServiceName, "Start", "SERVICE_AUTO_START")
 Invoke-Nssm @("set", $ServiceName, "AppExit", "Default", "Restart")
@@ -90,6 +96,7 @@ Invoke-Nssm @("set", $ServiceName, "AppRotateBytes", "10485760")
 $envArgs = @($envMap.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" })
 Invoke-Nssm (@("set", $ServiceName, "AppEnvironmentExtra") + $envArgs)
 
-Protect-ShahooServiceRegistry $ServiceName
-Invoke-Nssm @("start", $ServiceName)
+$service = Get-Service -Name $ServiceName -ErrorAction Stop
+$service.Start()
+$service.WaitForStatus("Running", [TimeSpan]::FromSeconds(30))
 Write-Host "Service '$ServiceName' registered with its dedicated virtual account. Verify readiness and scoped access."
