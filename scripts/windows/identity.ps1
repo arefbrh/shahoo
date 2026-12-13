@@ -48,7 +48,20 @@ function Protect-ShahooServiceRegistry([string]$Name) {
         $rights = if ($id -eq $sid.Value) { "ReadKey" } else { "FullControl" }
         $acl.AddAccessRule([Security.AccessControl.RegistryAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id), $rights, "ContainerInherit", "None", "Allow"))
     }
-    Set-Acl -LiteralPath $path -AclObject $acl
+    # The Registry provider can fail -LiteralPath from a filesystem location.
+    # Get-ShahooServiceSid has already restricted Name to wildcard-free characters.
+    Set-Acl -Path $path -AclObject $acl -ErrorAction Stop
+    $actual = Get-Acl -Path $path -ErrorAction Stop
+    if (-not $actual.AreAccessRulesProtected -or $actual.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne "S-1-5-32-544") {
+        throw "Service registry protection readback failed; leave the service stopped."
+    }
+    foreach ($rule in $actual.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+        if ($rule.AccessControlType -ne "Allow") { continue }
+        if ($rule.IdentityReference.Value -notin @("S-1-5-18", "S-1-5-32-544", $sid.Value) -or
+            ($rule.IdentityReference.Value -eq $sid.Value -and $rule.RegistryRights -ne [Security.AccessControl.RegistryRights]::ReadKey)) {
+            throw "Service registry grants unexpected access; leave the service stopped."
+        }
+    }
 }
 
 function Assert-ShahooPlainTree([string]$Path) {

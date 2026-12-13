@@ -2,6 +2,12 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-13 — Private Windows service identities
+
+- Support a validated custom backup root during identity preparation.
+- Make virtual-account setup work in PowerShell 7; seal and verify service registry ACLs before passing runtime settings, and wait for Windows service startup with a bounded deadline.
+- Document dedicated release roots and record private NSSM/Caddy readiness and actual service-token access evidence; operational recovery and public release gates remain open.
+
 ## 2026-12-13 — Private native PostgreSQL host preparation
 
 - Complete the owner-authorized merge of #115 and advance the private Windows lab through native PostgreSQL roles, guarded migrations/idempotency, smoke, operator ACL denial and loopback app health. Reuse the unchanged application build and prior successful suites.

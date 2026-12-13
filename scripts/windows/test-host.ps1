@@ -142,7 +142,10 @@ catch { if (`$_.Exception -is [UnauthorizedAccessException] -or `$_.Exception.In
     $null = Read-ShahooMonitorEnv ".env.monitor"
     $null = Read-ShahooAdminEnv ".env.admin"
     Assert-Rejected { Read-ShahooAdminEnv ".env.worker" } "scoped worker file passed to administrator parser"
-    & "$PSScriptRoot\install-service.ps1"
+    # Keep this harness and its other native checks on Windows PowerShell, while
+    # exercising the installer where empty native arguments are preserved.
+    & pwsh.exe -NoProfile -File "$PSScriptRoot\install-service.ps1"
+    if ($LASTEXITCODE -ne 0) { throw "PowerShell 7 app service installation failed." }
     $serviceEnv = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\ShahooStore\Parameters" -Name AppEnvironmentExtra).AppEnvironmentExtra
     if (@($serviceEnv | Where-Object { $_ -match '^(RESTORE_DATABASE_URL|POSTGRES_PASSWORD|APP_DB_PASSWORD|MIGRATION_DB_ROLE)=' }).Count -ne 0) { throw "Administrative setting reached the service registry environment." }
     & "$PSScriptRoot\setup-server.ps1" -ConfigureFirewall:$false -PostgresBin $bin -DatabaseRunsOutsideWindowsService
@@ -166,7 +169,8 @@ catch { if (`$_.Exception -is [UnauthorizedAccessException] -or `$_.Exception.In
     # Restrict the existing proxy fixture to loopback; never alter a real host config.
     $caddyOriginal = Get-Content -Raw Caddyfile.windows
     $caddyOriginal.Replace("admin off", "admin off`n    default_bind 127.0.0.1") | Set-Content -Encoding ascii Caddyfile.windows
-    & "$PSScriptRoot\install-caddy-service.ps1" -ServiceName "ShahooCaddy"
+    & pwsh.exe -NoProfile -File "$PSScriptRoot\install-caddy-service.ps1" -ServiceName "ShahooCaddy"
+    if ($LASTEXITCODE -ne 0) { throw "PowerShell 7 proxy service installation failed." }
     function Assert-Ready {
         foreach ($try in 1..30) {
             $body = curl.exe --noproxy "*" -kfs --max-time 5 "https://localhost/api/health?type=ready"

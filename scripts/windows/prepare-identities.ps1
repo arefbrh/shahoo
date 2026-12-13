@@ -2,10 +2,16 @@
 param(
     [string]$AppService = "ShahooStore",
     [string]$ProxyService = "Caddy",
+    [ValidateScript({
+        if ($_ -notmatch '^[A-Za-z]:[\\/]') { throw "Backup root must be an absolute local NTFS path." }
+        $full = [IO.Path]::GetFullPath($_).TrimEnd('\')
+        if ($full -eq [IO.Path]::GetPathRoot($full).TrimEnd('\')) { throw "Backup root must not be a drive root." }
+        return $true
+    })]
+    [string]$BackupRoot = "C:\shahoo-backups",
     [switch]$Apply
 )
 $ErrorActionPreference = "Stop"
-$BackupRoot = "C:\shahoo-backups"
 if (-not $Apply) { throw "Review the runbook, stop all SHAHOO processes and pass -Apply for this dedicated release directory." }
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw "Run elevated." }
 if ($AppService -eq $ProxyService -or $AppService -notmatch '^Shahoo[A-Za-z0-9_-]*$' -or ($ProxyService -ne "Caddy" -and $ProxyService -notmatch '^Shahoo[A-Za-z0-9_-]*$')) { throw "Use distinct dedicated SHAHOO service names (or Caddy for the proxy)." }

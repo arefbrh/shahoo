@@ -1,8 +1,29 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const read = (file) => readFileSync(new URL(`./windows/${file}.ps1`, import.meta.url), "utf8");
+
+test(
+  "identity provisioning rejects unsafe backup roots at parameter binding before host setup",
+  { skip: process.platform !== "win32" },
+  () => {
+    const script = fileURLToPath(new URL("./windows/prepare-identities.ps1", import.meta.url));
+    for (const root of ["relative-backups", "C:\\", "\\\\server\\share\\backups"]) {
+      const result = spawnSync(
+        "powershell.exe",
+        ["-NoProfile", "-File", script, "-BackupRoot", root, "-Apply"],
+        { encoding: "utf8", timeout: 15_000 },
+      );
+      assert.ifError(result.error);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /BackupRoot/);
+      assert.match(result.stderr, /Validation|Cannot validate/i);
+    }
+  },
+);
 
 test("host registrations cannot silently return to SYSTEM or elevated tasks", () => {
   const setup = read("setup-server");
