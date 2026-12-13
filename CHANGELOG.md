@@ -7,6 +7,7 @@ Newest first. Older entries describe their own date; current state is in [docs/S
 - Wait for a successful document and React-ready UI in the isolated commerce/Oil Guide harnesses; retain bounded navigation/hydration deadlines, network guards and cleanup.
 - Surface worker test process-launch errors and bound shell execution. The four Windows failures came from missing `sh` on process PATH; document the existing Git shell prerequisite without changing worker runtime behavior.
 - Preserve previous Windows suite failures and separate local browser evidence from native PostgreSQL, service/task and provider acceptance.
+- Clean Linux safety fixtures even when setup fails; bound archive creation and report GNU/POSIX setup errors explicitly without skipping security assertions.
 
 ## 2026-12-12 — Owner Oil Guide direction and deferred scope
 

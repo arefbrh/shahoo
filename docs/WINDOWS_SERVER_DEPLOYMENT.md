@@ -37,12 +37,13 @@ try {
 }
 ```
 
-This does not establish scheduled-worker or service acceptance. Linux backup/restore fixtures additionally require their GNU/POSIX environment.
+This does not establish scheduled-worker or service acceptance. Linux backup/restore fixtures additionally require their GNU/POSIX environment: Windows drive-letter archive paths, native PATH delimiters and direct POSIX script execution are not interchangeable with Linux. Elevated PowerShell grants symlink privilege; it does not supply POSIX execution semantics. Archive setup failures remain failures and are reported before the safety assertions; fixtures are cleaned even when setup throws.
 
 The private commerce/Oil Guide harnesses use a 25-second DOMContentLoaded navigation deadline and require a successful final document response plus expected UI. React hydration normally has 15 seconds; only the known cold admin form, second sandbox approval and first Oil Guide choice have 45 seconds. Preserve the overall 300-second commerce deadline, network restrictions, assertions and cleanup; diagnose slower runs rather than increasing all timeouts.
 
 ### Private-lab process boundaries
 
+- For file-symlink guard checks, verify the elevated child and its actual Node process; junction-only success does not establish file-symlink privilege. Select only the previously failing test names. Use absolute verified Node/Git paths because a RunAs child may inherit a different PATH.
 - Check identity, elevation and execution policy inside the actual child doing the work. An authorized operator may use a separately elevated child for protected configuration/bootstrap; that does not elevate the regular command tool or runtime. Never change policy or use Bypass. UAC `RunAs` and redirected stdout/stderr are incompatible parameter sets; a reviewed child script may write sanitized metadata to a private lab log instead. Paths containing spaces must be quoted correctly.
 - Initialize/start a scratch PostgreSQL cluster under its intended non-admin owner; use a different verified operator context for protected setup. PostgreSQL's [initdb guide](https://www.postgresql.org/docs/16/app-initdb.html) explains ownership. Use a unique physical data directory, loopback binding and an owner-restricted temporary password file; remove only test-owned secrets after use and report any cleanup denial without bypassing policy.
 - Prefer the existing launcher over duplicating its runtime allowlist. In the non-elevated runtime shell, after privately configuring the DML-only `.env` and building:

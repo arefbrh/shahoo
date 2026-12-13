@@ -94,3 +94,5 @@ Superseded: D-005/D-006 (routine choices about this file's old format), replaced
 | W-048 · 2026-12-12 | O-OWNER → A-CODEX-HOST-VERIFY | Diagnosed cold navigation and adjusted bounded readiness; final synthetic Edge campaigns passed, earlier failures retained. | #16/#37; STATUS §2.2 |
 
 | W-049 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Owner authorized browser-package publication and worker-failure repair; preserved local source commit, verified missing shell prerequisite and four focused passes; no merge/deployment/host provisioning approval inferred. | Browser-readiness PR; STATUS §2.2 |
+
+| W-050 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Owner authorized elevated-child symlink investigation; two guards passed, ten Linux fixtures remained unsupported on native Windows; fixed setup cleanup/diagnostics with assertions preserved. | PR #115; #16; STATUS §2.2 |

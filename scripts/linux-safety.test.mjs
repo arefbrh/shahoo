@@ -16,8 +16,11 @@ import { spawnSync } from "node:child_process";
 const root = resolve(".");
 const linux = (name) => resolve(`scripts/linux/${name}`);
 
-function fixture() {
+function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), "shahoo-linux-safety-"));
+  // Setup itself can fail (missing GNU tools, unsupported host paths or symlink
+  // privileges). Register cleanup before any of those operations, not after it.
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const bin = join(dir, "bin");
   mkdirSync(bin);
   const log = join(dir, "docker.log");
@@ -48,26 +51,26 @@ esac
   mkdirSync(join(goodDir, "media"), { recursive: true });
   writeFileSync(join(goodDir, "media", "image.bin"), "image");
   const goodArchive = join(dir, "good.tar.gz");
-  const pack = spawnSync("tar", ["-czf", goodArchive, "-C", goodDir, "media"]);
-  assert.equal(pack.status, 0);
+  function packArchive(args) {
+    const result = spawnSync("tar", args, { encoding: "utf8", timeout: 10_000 });
+    assert.ifError(result.error);
+    assert.equal(
+      result.status,
+      0,
+      `GNU/POSIX archive fixture setup failed before the safety checks: ${result.stderr}`,
+    );
+  }
+  packArchive(["-czf", goodArchive, "-C", goodDir, "media"]);
   const linkDir = join(dir, "links");
   mkdirSync(join(linkDir, "media"), { recursive: true });
   symlinkSync("/etc/passwd", join(linkDir, "media", "sneaky"));
   const symlinkArchive = join(dir, "symlink.tar.gz");
-  assert.equal(spawnSync("tar", ["-czf", symlinkArchive, "-C", linkDir, "media"]).status, 0);
+  packArchive(["-czf", symlinkArchive, "-C", linkDir, "media"]);
   const badDir = join(dir, "bad");
   mkdirSync(badDir);
   writeFileSync(join(badDir, "escape"), "bad");
   const badArchive = join(dir, "bad.tar.gz");
-  const badPack = spawnSync("tar", [
-    "-czf",
-    badArchive,
-    "-C",
-    badDir,
-    "--transform=s#^escape#../escape#",
-    "escape",
-  ]);
-  assert.equal(badPack.status, 0);
+  packArchive(["-czf", badArchive, "-C", badDir, "--transform=s#^escape#../escape#", "escape"]);
   return { dir, env, log, dump, goodArchive, badArchive, symlinkArchive };
 }
 
@@ -76,8 +79,7 @@ function run(script, args, env, input = "") {
 }
 
 test("Linux backup scripts reject invalid retention before calling Docker", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const db = run(linux("backup-db.sh"), [join(f.dir, "db"), "0"], f.env);
   const media = run(linux("backup-media.sh"), [join(f.dir, "media"), "invalid"], f.env);
   assert.equal(db.status, 2);
@@ -97,8 +99,7 @@ function requireRead(path) {
 }
 
 test("Linux media restore rejects path traversal before stopping services", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = run(linux("restore-media.sh"), [f.badArchive], f.env, "RESTORE\n");
   assert.equal(result.status, 2);
   assert.match(result.stderr, /Unsafe archive path rejected/);
@@ -106,8 +107,7 @@ test("Linux media restore rejects path traversal before stopping services", (t) 
 });
 
 test("Linux media restore restarts services if stopping fails before replacement", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = run(
     linux("restore-media.sh"),
     [f.goodArchive],
@@ -120,8 +120,7 @@ test("Linux media restore restarts services if stopping fails before replacement
 });
 
 test("Linux media restore leaves services stopped after replacement has begun and extraction fails", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = run(
     linux("restore-media.sh"),
     [f.goodArchive],
@@ -136,8 +135,7 @@ test("Linux media restore leaves services stopped after replacement has begun an
 });
 
 test("Linux media scripts fail closed when S3 storage is configured", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const env = { ...f.env, STORAGE_PROVIDER: "s3" };
   const backup = run(linux("backup-media.sh"), [join(f.dir, "media")], env);
   const restore = run(linux("restore-media.sh"), [f.goodArchive], env, "RESTORE\n");
@@ -148,8 +146,7 @@ test("Linux media scripts fail closed when S3 storage is configured", (t) => {
 });
 
 test("Linux restore rejects symlink archive entry before stopping services", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = run(linux("restore-media.sh"), [f.symlinkArchive], f.env, "RESTORE\n");
   assert.equal(result.status, 2);
   assert.match(result.stderr, /Unsafe archive entry type/);
@@ -157,8 +154,7 @@ test("Linux restore rejects symlink archive entry before stopping services", (t)
 });
 
 test("Linux database restore restarts services if stop fails before destructive work", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = run(
     linux("restore-db.sh"),
     [f.dump],
@@ -171,8 +167,7 @@ test("Linux database restore restarts services if stop fails before destructive 
 });
 
 test("Linux database restore leaves services stopped after database replacement begins and fails", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = run(
     linux("restore-db.sh"),
     [f.dump],
@@ -185,8 +180,7 @@ test("Linux database restore leaves services stopped after database replacement 
 });
 
 test("database restore rejects an unavailable migration owner before stopping or dropping", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = run(
     linux("restore-db.sh"),
     [f.dump],
@@ -199,8 +193,7 @@ test("database restore rejects an unavailable migration owner before stopping or
 });
 
 test("fake role-check CLI consumes SQL stdin instead of racing the pipe producer", (t) => {
-  const f = fixture();
-  t.after(() => rmSync(f.dir, { recursive: true, force: true }));
+  const f = fixture(t);
   const result = spawnSync(
     join(f.dir, "bin", "docker"),
     ["compose", "exec", "-T", "db", "psql", "-v", "migration_owner=synthetic", "-At", "-f", "-"],
