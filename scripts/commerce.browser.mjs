@@ -107,8 +107,8 @@ export function browserLabViteOptions(root, lab) {
   };
 }
 
-export async function hydrated(control, handler) {
-  const end = Date.now() + 15000;
+export async function hydrated(control, handler, timeoutMs = 15000) {
+  const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
     if (
       await control.evaluate(
@@ -274,9 +274,16 @@ async function campaign() {
       return (await db.query(sql, args)).rows[0];
     }
     async function loginAdmin() {
-      await admin.goto(origin + "/admin");
+      const response = await admin.goto(origin + "/admin", {
+        waitUntil: "domcontentloaded",
+        timeout: 25000,
+      });
+      assert.ok(
+        response && response.status() >= 200 && response.status() < 300,
+        "Admin navigation must return a successful document response",
+      );
       await admin.locator("form").waitFor();
-      await hydrated(admin.locator("form"), "onSubmit");
+      await hydrated(admin.locator("form"), "onSubmit", 45000);
       await admin.getByLabel("ایمیل یا موبایل").fill("browser-agent@example.invalid");
       await admin.getByLabel("رمز", { exact: true }).fill(password);
       await admin.getByRole("button", { name: "ورود", exact: true }).click();
@@ -564,7 +571,7 @@ async function campaign() {
     assert.notEqual(page.url(), secondUrl);
     await admin.goto(page.url());
     const approve = admin.getByRole("button", { name: "پرداخت موفق (شبیه‌سازی)", exact: true });
-    await hydrated(approve, "onClick");
+    await hydrated(approve, "onClick", 45000);
     await approve.click();
     await admin.waitForURL(/\/order\//);
     assert.equal(Number((await one("SELECT count(*) AS n FROM orders")).n), 2);

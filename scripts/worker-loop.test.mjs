@@ -6,7 +6,13 @@ import { spawnSync } from "node:child_process";
 const script = resolve("scripts/worker-loop.sh");
 
 function runWorker(env) {
-  return spawnSync("sh", [script], { encoding: "utf8", env: { ...process.env, ...env } });
+  const result = spawnSync("sh", [script], {
+    encoding: "utf8",
+    env: { ...process.env, ...env },
+    timeout: 10_000,
+  });
+  assert.ifError(result.error);
+  return result;
 }
 
 test("worker loop rejects an invalid interval before starting work", () => {
