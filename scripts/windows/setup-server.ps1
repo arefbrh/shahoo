@@ -11,7 +11,8 @@ param(
     [switch]$ConfigureFirewall = $true,
     [switch]$CreateScheduledTasks = $true,
     [string]$PostgresBin = "C:\Program Files\PostgreSQL\16\bin",
-    [switch]$DatabaseRunsOutsideWindowsService
+    [switch]$DatabaseRunsOutsideWindowsService,
+    [string]$NodePath = "node.exe"
 )
 
 $ErrorActionPreference = "Stop"
@@ -57,7 +58,9 @@ if ($CreateScheduledTasks -and $isAdmin) {
         if (-not (Test-Path -LiteralPath (Join-Path $PostgresBin $tool) -PathType Leaf)) { throw "Required PostgreSQL backup client is missing." }
     }
     $workerScript = Join-Path $ScriptDir "release-expired-holds.ps1"
-    $workerAction = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$workerScript`""
+    $node = Resolve-ShahooNodeExecutable $NodePath
+    if ($node -match '["\r\n]') { throw "Use a reviewed Node executable path." }
+    $workerAction = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -File `"$workerScript`" -NodePath `"$node`""
     $workerTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
     $workerSettings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 4) -StartWhenAvailable
     Register-ShahooLimitedTask -TaskName "SHAHOO_Release_Expired_Holds" -Action $workerAction -Trigger $workerTrigger -Settings $workerSettings -Account "ShahooWorker" | Out-Null

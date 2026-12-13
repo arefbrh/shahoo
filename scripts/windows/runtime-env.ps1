@@ -33,6 +33,11 @@ function Read-ShahooProtectedEnv([string]$Path, [string[]]$AdditionalReaders = @
     return (Read-ShahooEnvValues $Path)
 }
 
+function Resolve-ShahooNodeExecutable([string]$Path = "node.exe") {
+    # Application lookup can return every PATH match even without -All.
+    return (Get-Command $Path -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+}
+
 function Read-ShahooMonitorEnv([string]$Path) {
     . "$PSScriptRoot\identity.ps1"
     $readers = @()

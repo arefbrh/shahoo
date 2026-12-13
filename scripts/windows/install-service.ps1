@@ -84,6 +84,7 @@ if ((Get-CimInstance Win32_Service -Filter "Name='$ServiceName'").StartName -ine
 }
 Set-ShahooServiceReleaseBinding -Name $ServiceName -Application $nodeExe -Directory $ProjectRoot -Arguments "`"$serverMjs`""
 Protect-ShahooServiceRegistry $ServiceName
+Grant-ShahooServiceMonitoring $ServiceName
 Invoke-Nssm @("set", $ServiceName, "Description", "SHAHOO self-hosted storefront")
 Invoke-Nssm @("set", $ServiceName, "Start", "SERVICE_AUTO_START")
 Invoke-Nssm @("set", $ServiceName, "AppExit", "Default", "Restart")

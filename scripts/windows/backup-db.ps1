@@ -52,7 +52,9 @@ $envValues = if ($EnvFile -eq ".env.backup") { Read-ShahooTaskEnv (Join-Path $Pr
 $db = Resolve-DbConfig $envValues
 if (-not $db.Password) { throw "Database password is missing from the configured environment." }
 
-New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
+if (-not (Test-Path -LiteralPath $BackupDir -PathType Container)) {
+    New-Item -ItemType Directory -Path $BackupDir -ErrorAction Stop | Out-Null
+}
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $backup = Join-Path $BackupDir "shahoo_backup_$stamp.dump"
 $temp = "$backup.tmp"
@@ -69,8 +71,9 @@ try {
     Write-Log "Verified backup created: $backup ($([Math]::Round((Get-Item $backup).Length / 1MB, 2)) MB)" "SUCCESS"
 }
 catch {
-    if (Test-Path $temp) { Remove-Item $temp -Force }
     Write-Log "Backup failed: $($_.Exception.Message)" "ERROR"
+    try { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force -ErrorAction Stop } }
+    catch { Write-Log "Temporary backup cleanup failed; inspect the scoped backup directory." "WARN" }
     exit 1
 }
 finally {
