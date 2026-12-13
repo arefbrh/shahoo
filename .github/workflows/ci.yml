@@ -58,7 +58,7 @@ jobs:
       - name: Guarded browser output and isolated commerce smoke
         shell: pwsh
         run: |
-          node --test scripts/browser-output.test.mjs scripts/browser-smoke-verdict.test.mjs scripts/windows-identities.test.mjs
+          node --test scripts/browser-output.test.mjs scripts/browser-smoke-verdict.test.mjs scripts/windows-identities.test.mjs scripts/windows-worker.test.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node node_modules/playwright/cli.js install chromium --only-shell
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

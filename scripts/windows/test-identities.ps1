@@ -15,7 +15,8 @@ function Invoke-ShahooTestTask([string]$Name, [int[]]$AllowedResults = @(0)) {
         Start-Sleep -Seconds 1
         $task = Get-ScheduledTask -TaskName $Name
         if ($task.State -ne "Running" -and (Get-ScheduledTaskInfo -TaskName $Name).LastRunTime -gt $previousRun) {
-            if ($AllowedResults -notcontains (Get-ScheduledTaskInfo -TaskName $Name).LastTaskResult) { throw "Dedicated scheduled task failed: $Name" }
+            $result = (Get-ScheduledTaskInfo -TaskName $Name).LastTaskResult
+            if ($AllowedResults -notcontains $result) { throw ("Dedicated scheduled task failed: {0}; result={1} (0x{1:X8})" -f $Name, [uint32]$result) }
             return
         }
     }

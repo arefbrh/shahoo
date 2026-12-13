@@ -1,9 +1,40 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const readScript = (name) =>
   readFileSync(new URL("./windows/" + name + ".ps1", import.meta.url), "utf8");
+
+test(
+  "Node executable resolution returns one PATH entry when several installations exist",
+  { skip: process.platform !== "win32" },
+  (t) => {
+    const root = mkdtempSync(join(tmpdir(), "shahoo-node-path-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const first = join(root, "first node");
+    const second = join(root, "second node");
+    for (const dir of [first, second]) {
+      mkdirSync(dir);
+      // Lookup only: these files must never be executed.
+      writeFileSync(join(dir, "node.exe"), "synthetic executable lookup fixture");
+    }
+    const helper = fileURLToPath(new URL("./windows/runtime-env.ps1", import.meta.url));
+    const quote = (s) => `'${s.replaceAll("'", "''")}'`;
+    const command = `$ErrorActionPreference='Stop'; . ${quote(helper)}; $matches=@(Get-Command node.exe -CommandType Application); if($matches.Count -lt 2){throw 'Multiple application fixture not established'}; $selected=@(Resolve-ShahooNodeExecutable node.exe); ConvertTo-Json -Compress -InputObject $selected`;
+    const result = spawnSync("powershell.exe", ["-NoProfile", "-Command", command], {
+      encoding: "utf8",
+      timeout: 15_000,
+      env: { ...process.env, PATH: `${first};${second};${process.env.PATH}` },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), [join(first, "node.exe")]);
+  },
+);
 
 test("expired-hold task defines its repetition window and bounded execution policy", () => {
   const setup = readScript("setup-server");

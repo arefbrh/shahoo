@@ -58,7 +58,7 @@ if ($CreateScheduledTasks -and $isAdmin) {
         if (-not (Test-Path -LiteralPath (Join-Path $PostgresBin $tool) -PathType Leaf)) { throw "Required PostgreSQL backup client is missing." }
     }
     $workerScript = Join-Path $ScriptDir "release-expired-holds.ps1"
-    $node = (Get-Command $NodePath -CommandType Application -ErrorAction Stop).Source
+    $node = Resolve-ShahooNodeExecutable $NodePath
     if ($node -match '["\r\n]') { throw "Use a reviewed Node executable path." }
     $workerAction = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -File `"$workerScript`" -NodePath `"$node`""
     $workerTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)

@@ -19,7 +19,7 @@ $config = Read-ShahooTaskEnv (Join-Path (Get-Location) ".env.worker") "ShahooWor
 if (-not $config.DATABASE_URL) { throw "Configure DATABASE_URL before starting the worker." }
 foreach ($key in $config.Keys) { Set-Item -Path "Env:$key" -Value $config[$key] }
 $env:NODE_ENV = "production"
-$node = (Get-Command $NodePath -CommandType Application -ErrorAction Stop).Source
+$node = Resolve-ShahooNodeExecutable $NodePath
 & $node --experimental-transform-types --import ./scripts/ts-alias-register.mjs scripts/release-expired-holds.mjs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $logDir = Join-Path (Get-Location) "logs\worker"
