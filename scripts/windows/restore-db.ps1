@@ -7,7 +7,9 @@ param(
     [string]$ExpectedHost = "127.0.0.1",
     [int]$ExpectedPort = 5432,
     [string]$PostgresBin = "C:\Program Files\PostgreSQL\16\bin",
-    [switch]$Force
+    [switch]$Force,
+    [ValidatePattern('^Shahoo[A-Za-z0-9_-]{0,57}$')][string]$AppService = "ShahooStore",
+    [ValidatePattern('^SHAHOO_[A-Za-z0-9_-]{1,100}$')][string]$WorkerTask = "SHAHOO_Release_Expired_Holds"
 )
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -59,4 +61,4 @@ if (-not $Force) {
     Write-Host "Restore requires a separately approved maintenance window and trusted backup. Production approval is not implied."
     if ((Read-Host "Type RESTORE for the independently verified destination") -cne "RESTORE") { return }
 }
-Invoke-ShahooSafeDbRestore -Admin $admin -App $app -Owner $owner -Tools $tools -DumpFile $DumpFile -BackupDir $BackupDir -ExpectedDatabase $ExpectedDatabase -ExpectedHost $ExpectedHost -ExpectedPort $ExpectedPort -ExpectedMigrations $expectedMigrations
+Invoke-ShahooSafeDbRestore -Admin $admin -App $app -Owner $owner -Tools $tools -DumpFile $DumpFile -BackupDir $BackupDir -ExpectedDatabase $ExpectedDatabase -ExpectedHost $ExpectedHost -ExpectedPort $ExpectedPort -ExpectedMigrations $expectedMigrations -AppService $AppService -WorkerTask $WorkerTask

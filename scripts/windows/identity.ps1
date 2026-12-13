@@ -162,7 +162,7 @@ function Grant-ShahooBatchLogon([string]$Name) {
 # Microsoft requires authentication when an administrator registers another user's
 # S4U task. The scheduler does not retain the password; DPAPI protects re-registration.
 function Register-ShahooLimitedTask {
-    param([string]$TaskName, $Action, $Trigger, $Settings, [string]$Account, [string]$Description = "SHAHOO limited scheduled task")
+    param([string]$TaskName, $Action, $Trigger, $Settings, [string]$Account, [string]$Description = "SHAHOO limited scheduled task", [switch]$Disabled)
     if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw "Register tasks from the provisioning administrator session." }
     $sid = Get-ShahooTaskSid $Account
     $project = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -195,6 +195,7 @@ function Register-ShahooLimitedTask {
         if ($Trigger.Repetition.Duration) { $registeredTrigger.Repetition.Duration = $Trigger.Repetition.Duration }
     }
     $definition.Settings.MultipleInstances = 2 # IgnoreNew.
+    $definition.Settings.Enabled = -not $Disabled
     if ($Settings) {
         $definition.Settings.ExecutionTimeLimit = $Settings.ExecutionTimeLimit
         $definition.Settings.StartWhenAvailable = $Settings.StartWhenAvailable
@@ -212,4 +213,5 @@ function Register-ShahooLimitedTask {
     $principal = (Get-ScheduledTask -TaskName $TaskName).Principal
     $actual = if ($principal.UserId -like "S-1-*") { $principal.UserId } else { ([Security.Principal.NTAccount]::new($principal.UserId)).Translate([Security.Principal.SecurityIdentifier]).Value }
     if ($actual -ne $sid.Value -or $principal.LogonType -ne "S4U" -or $principal.RunLevel -ne "Limited") { throw "Registered task does not match the limited identity/logon policy." }
+    if ($Disabled -and (Get-ScheduledTask -TaskName $TaskName).State -ne "Disabled") { throw "Maintenance task registration did not remain disabled." }
 }
