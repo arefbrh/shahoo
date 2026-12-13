@@ -2,6 +2,12 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-13 — Native worker and scheduled-task operation
+
+- Bind the worker task to an explicit Node executable and support private monitor service/backup destinations; report an unqueryable app service as unhealthy.
+- Grant only non-inheriting parent metadata/traversal access for scoped log/backup tasks. Reuse prepared backup directories and preserve the original failure when cleanup also fails.
+- Record actual limited-account task execution, automatic worker triggering and success-only heartbeat/local-alert evidence; reboot, recovery and external delivery remain separate acceptance gates.
+
 ## 2026-12-13 — Private Windows service identities
 
 - Support a validated custom backup root during identity preparation.

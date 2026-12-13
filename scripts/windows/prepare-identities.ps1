@@ -94,10 +94,8 @@ foreach ($child in Get-ChildItem -LiteralPath $project -Force) {
 $logsRoot = Join-Path $project "logs"
 New-Item -ItemType Directory -Path $logsRoot -Force | Out-Null
 Set-ShahooPrivateAcl $logsRoot -Directory
-# Only traverse this parent; legacy logs remain administrator-only.
-$acl = Get-Acl -LiteralPath $logsRoot
-foreach ($sid in $readers.Keys) { $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($sid), "Traverse", "None", "None", "Allow")) }
-Set-Acl -LiteralPath $logsRoot -AclObject $acl
+# Parent metadata/traversal only; legacy logs remain administrator-only.
+Grant-ShahooDirectoryTraversal $logsRoot @($app, $proxy, $worker, $db, $mediaBackup, $monitor)
 foreach ($role in @("app", "caddy", "worker", "db-backup", "media-backup", "monitor")) {
     $path = Join-Path $project "logs\$role"
     New-Item -ItemType Directory -Path $path -Force | Out-Null
@@ -144,6 +142,7 @@ foreach ($child in Get-ChildItem -LiteralPath $media -Force) {
 }
 }
 Set-ShahooPrivateAcl $BackupRoot -Directory
+Grant-ShahooDirectoryTraversal $BackupRoot @($db, $mediaBackup, $monitor)
 foreach ($pair in @(@("database",$db), @("media",$mediaBackup))) {
     $path = Join-Path $BackupRoot $pair[0]
     New-Item -ItemType Directory -Path $path -Force | Out-Null

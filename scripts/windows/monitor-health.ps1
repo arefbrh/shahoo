@@ -6,7 +6,11 @@ param(
     [string]$TelegramChatId = "",
     [string]$BaleWebhookUrl = "",
     [string]$EnvFile = ".env.monitor",
-    [switch]$DatabaseRunsOutsideWindowsService
+    [switch]$DatabaseRunsOutsideWindowsService,
+    [ValidatePattern('^[A-Za-z][A-Za-z0-9_-]{0,63}$')]
+    [string]$AppService = "ShahooStore",
+    [string]$DatabaseBackupDir = "C:\shahoo-backups\database",
+    [string]$MediaBackupDir = "C:\shahoo-backups\media"
 )
 $ErrorActionPreference = "Stop"
 
@@ -65,11 +69,20 @@ if (-not $heartbeat) {
     $issues += "Expired-hold worker heartbeat is stale."
 }
 
-$service = Get-Service -Name "ShahooStore" -ErrorAction SilentlyContinue
-if ($service -and $service.Status -ne "Running") {
-    $issues += "ShahooStore Windows service is not running ($($service.Status))."
-} elseif ($service) {
-    Log-Health "ShahooStore service is running."
+$service = $null
+try {
+    # Query the configured service directly: batch tokens may not enumerate SCM.
+    Add-Type -AssemblyName System.ServiceProcess
+    $service = [System.ServiceProcess.ServiceController]::new($AppService)
+    if ($service.Status -ne "Running") {
+        $issues += "$AppService Windows service is not running ($($service.Status))."
+    } else {
+        Log-Health "$AppService service is running."
+    }
+} catch {
+    $issues += "Configured application Windows service cannot be queried."
+} finally {
+    if ($service) { $service.Dispose() }
 }
 
 # A managed DB or pg_ctl fixture is verified by readiness, not an unrelated
@@ -94,11 +107,9 @@ if ($drive -and ($drive.Used + $drive.Free) -gt 0) {
     }
 }
 
-$dbBackupDir = "C:\shahoo-backups\database"
-$mediaBackupDir = "C:\shahoo-backups\media"
-$dbBackup = Get-ChildItem -Path $dbBackupDir -Filter "shahoo_backup_*.dump" -ErrorAction SilentlyContinue |
+$dbBackup = Get-ChildItem -LiteralPath $DatabaseBackupDir -Filter "shahoo_backup_*.dump" -ErrorAction SilentlyContinue |
     Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-26) } | Select-Object -First 1
-$mediaBackup = Get-ChildItem -Path $mediaBackupDir -Filter "shahoo_media_*.zip" -ErrorAction SilentlyContinue |
+$mediaBackup = Get-ChildItem -LiteralPath $MediaBackupDir -Filter "shahoo_media_*.zip" -ErrorAction SilentlyContinue |
     Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-26) } | Select-Object -First 1
 if (-not $dbBackup) { $issues += "No verified database backup newer than 26 hours." }
 if (-not $mediaBackup) { $issues += "No media backup newer than 26 hours." }

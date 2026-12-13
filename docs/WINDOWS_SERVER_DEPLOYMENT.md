@@ -173,8 +173,11 @@ Keep the physical release outside an operator profile, for example `C:\Shahoo\re
 | `SHAHOO_Health_Monitor_5min` | `ShahooMonitor` | every 5 min | `monitor-health.ps1 -EnvFile .env.monitor` |
 
 - `-PostgresBin` (default `C:\Program Files\PostgreSQL\16\bin`) must contain `pg_dump.exe`/`pg_restore.exe`; the backup task does not use the administrator's `PATH`.
+- `setup-server.ps1 -NodePath <node.exe>` resolves the worker's executable during registration and passes its absolute path to `release-expired-holds.ps1`. Use a protected path outside an operator profile; Task Scheduler does not inherit the setup process's `PATH`. The worker entry point also accepts `-NodePath` for a reviewed custom task action. A failed invocation does not refresh the success heartbeat.
 - `-DatabaseRunsOutsideWindowsService` for a managed database or a `pg_ctl` process: skips only the Windows DB-service probe; readiness/DB checks stay mandatory.
+- For a custom-root private lab, `monitor-health.ps1` accepts `-AppService`, `-DatabaseBackupDir` and `-MediaBackupDir`; pass the actual service name and the same destinations used by the backup actions. Defaults remain `ShahooStore` and `C:\shahoo-backups\{database,media}`. The stock setup task uses those defaults; a custom lab requires matching reviewed actions registered with `Register-ShahooLimitedTask`. Keep credentials in their role-specific protected files, never in task arguments.
 - The monitor reports a missing heartbeat or one older than 14 minutes (two intervals plus one timeout). A missing heartbeat is expected until the first successful worker run.
+- The web installer grants `ShahooMonitor` only `SERVICE_QUERY_STATUS` on the application service object. The monitor queries that exact service and reports missing/denied status as unhealthy; it receives no service start/stop/configuration or private registry rights.
 - The repeating triggers expire after 3,650 days; re-register before then.
 
 ## 6. Identities and ACLs
@@ -193,6 +196,8 @@ It creates four local batch accounts (`ShahooWorker`, `ShahooDbBackup`, `ShahooM
 | `ShahooMonitor` | `.env.monitor` | `logs\monitor`; reads worker heartbeat; lists backup names/timestamps only |
 
 SYSTEM and Administrators keep control; code is read/execute only; `.env.admin` stays administrator-only. Local NTFS media only (UNC needs a separate review; S4U has no network credentials). With S3 media the local media backup/restore scripts refuse to run — back up the bucket separately. Also protect parent directories and the Node, PowerShell, NSSM, PostgreSQL and Caddy binaries against replacement by non-administrators.
+
+Protected log/backup parent directories grant their relevant identities only non-inheriting `ReadAttributes,Traverse`. This supports native PowerShell path operations without granting parent listings or access to peer files. Each backup task uses its pre-provisioned destination without trying to recreate its protected parent; cleanup errors are reported separately from the original backup failure.
 
 ## 7. Reverse proxy and HTTPS
 

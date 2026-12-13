@@ -12,6 +12,44 @@ function Get-ShahooTaskSid([string]$Name) {
     return $user.SID
 }
 
+function Grant-ShahooDirectoryTraversal([string]$Path, [string[]]$Sids) {
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+    $acl = Get-Acl -LiteralPath $Path -ErrorAction Stop
+    if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $acl.AreAccessRulesProtected) {
+        throw "Traversal grants require a protected physical directory."
+    }
+    foreach ($value in $Sids) {
+        $sid = [Security.Principal.SecurityIdentifier]::new($value)
+        $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($sid, "ReadAttributes,Traverse", "None", "None", "Allow"))
+    }
+    Set-Acl -LiteralPath $Path -AclObject $acl -ErrorAction Stop
+}
+
+function Grant-ShahooServiceMonitoring([string]$Name) {
+    $null = Get-ShahooServiceSid $Name
+    $monitor = Get-ShahooTaskSid "ShahooMonitor"
+    $output = & sc.exe sdshow $Name
+    if ($LASTEXITCODE -ne 0) { throw "Cannot read the dedicated service security descriptor." }
+    $sddl = @($output | Where-Object { $_ -match '^[OGDS]:' }) -join ""
+    $descriptor = [Security.AccessControl.RawSecurityDescriptor]::new($sddl)
+    $found = $false
+    foreach ($ace in $descriptor.DiscretionaryAcl) {
+        if ($ace.SecurityIdentifier -eq $monitor) {
+            if ($ace.AceQualifier -ne [Security.AccessControl.AceQualifier]::AccessAllowed -or $ace.AccessMask -ne 4) {
+                throw "Monitor has unexpected service-object permissions."
+            }
+            $found = $true
+        }
+    }
+    if (-not $found) {
+        # SERVICE_QUERY_STATUS only: no start/stop, configuration or registry access.
+        $ace = [Security.AccessControl.CommonAce]::new([Security.AccessControl.AceFlags]::None, [Security.AccessControl.AceQualifier]::AccessAllowed, 4, $monitor, $false, $null)
+        $descriptor.DiscretionaryAcl.InsertAce($descriptor.DiscretionaryAcl.Count, $ace)
+        & sc.exe sdset $Name $descriptor.GetSddlForm([Security.AccessControl.AccessControlSections]::All) | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Cannot grant scoped service-status monitoring." }
+    }
+}
+
 function Get-ShahooServiceSid([string]$Name) {
     if ($Name -notmatch '^[A-Za-z][A-Za-z0-9_-]{0,63}$') { throw "Invalid dedicated service name." }
     $result = & sc.exe showsid $Name

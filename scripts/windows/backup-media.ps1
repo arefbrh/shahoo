@@ -19,7 +19,9 @@ if (-not (Test-Path $mediaPath)) { throw "Media directory not found: $mediaPath"
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
+if (-not (Test-Path -LiteralPath $BackupDir -PathType Container)) {
+    New-Item -ItemType Directory -Path $BackupDir -ErrorAction Stop | Out-Null
+}
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $archive = Join-Path $BackupDir "shahoo_media_$stamp.zip"
 $temp = Join-Path $BackupDir ("media-" + [guid]::NewGuid() + ".zip")
@@ -40,8 +42,10 @@ try {
     Write-Host "Verified media archive created: $archive"
 }
 catch {
-    if (Test-Path $temp) { Remove-Item $temp -Force }
-    throw
+    $failure = $_
+    try { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force -ErrorAction Stop } }
+    catch { Write-Warning "Temporary media backup cleanup failed; inspect the scoped backup directory." }
+    throw $failure
 }
 
 Get-ChildItem -Path $BackupDir -Filter "shahoo_media_*.zip" | Where-Object {
