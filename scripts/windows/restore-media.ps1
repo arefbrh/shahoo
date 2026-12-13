@@ -3,7 +3,8 @@ param(
     [string]$ArchiveFile,
     [string]$BackupDir = "C:\shahoo-backups\media",
     [string]$EnvFile = ".env",
-    [switch]$Force
+    [switch]$Force,
+    [ValidatePattern('^Shahoo[A-Za-z0-9_-]{0,57}$')][string]$AppService = "ShahooStore"
 )
 $ErrorActionPreference = "Stop"
 
@@ -51,9 +52,9 @@ if (-not $Force) {
     if ($confirm -cne "RESTORE") { Write-Host "Restore cancelled."; exit 0 }
 }
 
-$service = Get-Service -Name "ShahooStore" -ErrorAction SilentlyContinue
+$service = Get-Service -Name $AppService -ErrorAction SilentlyContinue
 $serviceWasRunning = $service -and $service.Status -eq "Running"
-if ($serviceWasRunning) { Stop-Service -Name "ShahooStore" -Force }
+if ($serviceWasRunning) { Stop-Service -Name $AppService -Force }
 # Retain the prepared destination ACL; extracted files must inherit it.
 Assert-ShahooPlainTree $mediaPath
 $mediaAcl = Get-Acl -LiteralPath $mediaPath
@@ -71,6 +72,6 @@ if (Test-Path $mediaPath) {
 New-Item -ItemType Directory -Path $mediaPath -Force | Out-Null
 Set-Acl -LiteralPath $mediaPath -AclObject $mediaAcl
 if ($hasEntries) { Expand-Archive -Path $ArchiveFile -DestinationPath $mediaPath -Force }
-if ($serviceWasRunning) { Start-Service -Name "ShahooStore" }
+if ($serviceWasRunning) { Start-Service -Name $AppService }
 Write-Host "Media restore command completed. Validate file references and permissions." -ForegroundColor Green
 Write-Host "Run the post-restore checks in docs/BACKUP_RESTORE_RUNBOOK.md (section 6)."

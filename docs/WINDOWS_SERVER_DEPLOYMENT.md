@@ -217,6 +217,8 @@ powershell -File scripts\windows\restore-media.ps1
 
 Dumps are validated with `pg_restore --list`. Database restore (snapshot → scratch → rename, never drops the original) needs a trusted archive, a maintenance window, matching `-Expected*` values and typing `RESTORE`. Afterwards verify `audit_logs` SELECT/INSERT and denial of UPDATE/DELETE/TRUNCATE (the restore code reapplies the restriction), and run the post-restore checks: [runbook](BACKUP_RESTORE_RUNBOOK.md#4-windows-controlled-database-recovery).
 
+For a dedicated installation, `restore-db.ps1 -AppService <Shahoo...> -WorkerTask <SHAHOO_...>` targets its actual app service and worker task; `restore-media.ps1 -AppService <Shahoo...>` targets the same app. Defaults stay unchanged. Keep the reverse proxy closed until both recoveries are validated; retained database/media snapshots require separate authorized cleanup.
+
 ## 9. Upgrade and rollback
 
 Rehearse on a disposable host with synthetic data first.
@@ -227,6 +229,8 @@ Rehearse on a disposable host with synthetic data first.
 4. **Migrate** with `migrate-db.ps1` while all writers are stopped. A `0024` preflight abort is a stop condition, not a retry. After `0025`, confirm runtime has only SELECT/INSERT on `audit_logs`. On any error keep services/worker stopped, keep the old junction target and record which files actually committed (`SELECT name FROM _migrations`); never infer schema state from the exit code alone.
 5. **Switch:** a junction switch does not rewrite NSSM or tasks. Re-run `install-service.ps1` from the selected physical release with the same `-ServiceName`, env file and port, and `install-caddy-service.ps1` with the same name, explicit `-CaddyPath` and `-Force`. Both start their services, so run them only after schema and media are ready. Verify bindings, identities, HTTPS readiness and a synthetic order read. Re-bind tasks with `setup-server.ps1` under the original provisioning administrator; enable the worker only after its paths/settings are verified and watch one successful run.
 6. **Rollback:** if the previous build is known compatible with the current schema, quiesce, switch back and re-run the installers from the previous directory (code rollback leaves the ledger unchanged). If compatibility is unknown or data recovery is needed, keep writers stopped and follow the runbook; losing writes since the backup needs an owner decision.
+
+When rebinding reviewed custom maintenance actions with `Register-ShahooLimitedTask`, pass `-Disabled` to register the new definition atomically disabled; it still uses the original protected credentials, S4U and Limited. This prevents an elapsed trigger from starting between registration and a later disable call. Verify each action's executable, arguments and working directory before enabling a worker on the selected release. The default helper behavior remains enabled for ordinary setup.
 
 Installers stop the existing service, write and read back the NSSM values, then restart it. Paths must be absolute local drive paths (no UNC or `%` expansion); display names must be unique (repair an ambiguous label via a reviewed SCM procedure). Run one operator at a time. A failed write/readback leaves the service **stopped**: reapply a known release; never start a partly changed service.
 

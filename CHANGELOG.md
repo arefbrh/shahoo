@@ -2,6 +2,12 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-13 — Private native recovery and release rollback
+
+- Let database/media recovery target dedicated SHAHOO service/task names while preserving destination, archive, schema and role gates.
+- Register maintenance task bindings atomically disabled with the existing S4U/Limited identity; reject unrelated recovery names before configuration reads.
+- Record real private DB/media recovery and successful/failed candidate code rollback, retaining original databases/media and the unchanged migration ledger; reboot, off-site and schema-upgrade acceptance remain separate.
+
 ## 2026-12-13 — Native worker and scheduled-task operation
 
 - Bind the worker task to an explicit Node executable and support private monitor service/backup destinations; report an unqueryable app service as unhealthy.

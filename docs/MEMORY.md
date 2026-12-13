@@ -43,6 +43,8 @@ New agents add one row. A name or model label never grants permissions.
 
 | D-018 · 2026-12-13 | O-OWNER explicitly authorized A-CODEX-WINDOWS-CONTINUE to review/merge #117 after successful CI and execute private real worker/scheduled-task, heartbeat and alert checks; the owner subsequently authorized a fresh UAC, completion of the corrected monitor check and publication of the resulting follow-up PR. Use existing limited accounts and synthetic lab data; this does not grant public networking, live providers, reboot, Production operations or standing merges of follow-up PRs. | #117 merged; private real-task phase |
 
+| D-019 · 2026-12-13 | O-OWNER explicitly authorized A-CODEX-WINDOWS-CONTINUE to review/merge #118 after successful CI, then rehearse actual database/media recovery and release rollback in the private synthetic lab. Retain prior databases/media and existing identities/credentials; this does not grant Production operations, external providers/networking, reboot or standing merges of follow-up PRs. | #118 merged; private recovery/compatible code rollback executed |
+
 Superseded: D-005/D-006 (routine choices about this file's old format), replaced by D-011.
 
 ## Session log
@@ -107,3 +109,5 @@ Superseded: D-005/D-006 (routine choices about this file's old format), replaced
 | W-052 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Reviewed/merged #116; verified NSSM/Caddy provenance, prepared scoped identities, repaired PS7 virtual-account/registry/start handling, relocated the private release and verified native service/proxy readiness plus actual app-token boundaries; preserved accounts and stopped the private services/DB. | #16/#23; service-identities PR; STATUS §2.2 |
 
 | W-053 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Reviewed/merged #117 with green head/main CI; actual S4U/Limited DB/media backups and manual/time-triggered worker passed; missing/stale heartbeat alerts and failed-worker heartbeat preservation verified. Fixed task path/ancestor ACL and fail-closed service monitoring; after canceled UAC and an initial readiness failure, the final PS5.1 monitor-token check passed with HTTP 200/db connected and explicit service Running. Refreshed only an aging heartbeat prerequisite, reused prior successful tests, prepared the follow-up PR; tasks disabled and services/DB stopped. | #16/#23/#26; STATUS §2.2 |
+
+| W-054 · 2026-12-13 | O-OWNER → A-CODEX-WINDOWS-CONTINUE | Reproduced/fixed duplicate Node PATH resolution, verified green #118 head/main CI and merged with approval; actual DB/media recovery matched 116 table fingerprints/25 migrations, retained originals and passed native app/task checks. Successful candidate, deliberate failed launch and compatible code rollback restored original bindings with unchanged DB/ledger; snapshots retained and services/tasks/DB stopped. | #16/#23/#27/#28; recovery PR; STATUS §2.2 |

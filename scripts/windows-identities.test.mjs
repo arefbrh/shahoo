@@ -48,6 +48,29 @@ test("host registrations cannot silently return to SYSTEM or elevated tasks", ()
   }
 });
 
+test(
+  "restore entry points reject unrelated service/task names before reading configuration",
+  { skip: process.platform !== "win32" },
+  () => {
+    const cases = [
+      ["restore-db", ["-ExpectedDatabase", "shahoo_test", "-AppService", "Spooler"]],
+      ["restore-db", ["-ExpectedDatabase", "shahoo_test", "-WorkerTask", "UnrelatedTask"]],
+      ["restore-media", ["-AppService", "Spooler"]],
+    ];
+    for (const [name, args] of cases) {
+      const script = fileURLToPath(new URL(`./windows/${name}.ps1`, import.meta.url));
+      const result = spawnSync("powershell.exe", ["-NoProfile", "-File", script, ...args], {
+        encoding: "utf8",
+        timeout: 15_000,
+      });
+      assert.ifError(result.error);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /AppService|WorkerTask/);
+      assert.match(result.stderr, /Validation|Cannot validate/i);
+    }
+  },
+);
+
 test("batch entry points select role-specific files instead of operator secrets", () => {
   const worker = read("release-expired-holds");
   assert.match(worker, /Read-ShahooTaskEnv.*?"\.env.worker"/);

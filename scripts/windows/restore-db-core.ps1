@@ -68,7 +68,9 @@ function Invoke-ShahooSafeDbRestore {
         [hashtable]$Admin, [hashtable]$App, [string]$Owner, [hashtable]$Tools,
         [string]$DumpFile, [string]$BackupDir,
         [string]$ExpectedDatabase, [string]$ExpectedHost, [int]$ExpectedPort,
-        [string[]]$ExpectedMigrations
+        [string[]]$ExpectedMigrations,
+        [ValidatePattern('^Shahoo[A-Za-z0-9_-]{0,57}$')][string]$AppService = "ShahooStore",
+        [ValidatePattern('^SHAHOO_[A-Za-z0-9_-]{1,100}$')][string]$WorkerTask = "SHAHOO_Release_Expired_Holds"
     )
     if ($Admin.Name -cne $ExpectedDatabase -or $Admin.Host -ine $ExpectedHost -or [int]$Admin.Port -ne $ExpectedPort -or
         $App.Name -cne $Admin.Name -or $App.Host -ine $Admin.Host -or $App.Port -ne $Admin.Port -or
@@ -88,7 +90,7 @@ function Invoke-ShahooSafeDbRestore {
     $scratch = "$($Admin.Name)_scratch_$token"
     $retained = "$($Admin.Name)_prior_$token"
     $work = Join-Path $BackupDir "restore-$token"
-    $workerName = "SHAHOO_Release_Expired_Holds"
+    $workerName = $WorkerTask
     $serviceWasRunning = $false; $resumeWorker = $false
     $quiescing = $false; $fenced = $false; $cutoverAttempted = $false; $swapped = $false
     $mutex = $null; $locked = $false
@@ -124,7 +126,7 @@ SELECT d.oid FROM pg_database d WHERE d.datname=:'target' AND d.datallowconn AND
         $phase = "quiesce-writers"
         $worker = Get-ScheduledTask -TaskName $workerName -ErrorAction SilentlyContinue
         $resumeWorker = $worker -and $worker.State -ne 'Disabled'
-        $service = Get-Service -Name 'ShahooStore' -ErrorAction SilentlyContinue
+        $service = Get-Service -Name $AppService -ErrorAction SilentlyContinue
         $serviceWasRunning = $service -and $service.Status -eq 'Running'
         $quiescing = $true
         if ($resumeWorker) { Disable-ScheduledTask -TaskName $workerName | Out-Null }
@@ -137,7 +139,7 @@ SELECT d.oid FROM pg_database d WHERE d.datname=:'target' AND d.datallowconn AND
             }
             if ((Get-ScheduledTask -TaskName $workerName).State -eq 'Running') { throw "Worker did not stop." }
         }
-        if ($serviceWasRunning) { Stop-Service -Name 'ShahooStore' -Force -ErrorAction Stop }
+        if ($serviceWasRunning) { Stop-Service -Name $AppService -Force -ErrorAction Stop }
         for ($attempt=0; $attempt -lt 25; $attempt++) {
             $connections = Invoke-ShahooRestoreSql 'postgres' "SELECT count(*) FROM pg_stat_activity WHERE datname=:'target';" @{target=$Admin.Name}
             if ($connections -eq '0') { break }
@@ -211,7 +213,7 @@ COMMIT;
         Invoke-ShahooRestoreSql 'postgres' 'ALTER DATABASE :"target" ALLOW_CONNECTIONS true;' @{target=$Admin.Name} | Out-Null
         Test-ShahooRestoredDatabase $Admin.Name
         $phase = "resume-writers"
-        if ($serviceWasRunning) { Start-Service -Name 'ShahooStore' -ErrorAction Stop }
+        if ($serviceWasRunning) { Start-Service -Name $AppService -ErrorAction Stop }
         if ($resumeWorker) { Enable-ScheduledTask -TaskName $workerName | Out-Null }
         $quiescing = $false
         Write-Host "Validated restore complete. Retained database: $retained; protected recovery directory: $work. Verify application readiness and media before reopening traffic."
@@ -224,12 +226,12 @@ COMMIT;
         }
         if ($quiescing -and $recovered) {
             try {
-                if ($serviceWasRunning) { Start-Service -Name 'ShahooStore' -ErrorAction Stop }
+                if ($serviceWasRunning) { Start-Service -Name $AppService -ErrorAction Stop }
                 if ($resumeWorker) { Enable-ScheduledTask -TaskName $workerName | Out-Null }
             } catch { $recovered = $false }
         }
         if (-not $recovered) {
-            Stop-Service -Name 'ShahooStore' -Force -ErrorAction SilentlyContinue
+            Stop-Service -Name $AppService -Force -ErrorAction SilentlyContinue
             Disable-ScheduledTask -TaskName $workerName -ErrorAction SilentlyContinue | Out-Null
             Write-Warning "Writers remain stopped/disabled. Inspect database OIDs/names and protected recovery artifacts before manual recovery; cutover acknowledgment may be ambiguous."
         }
