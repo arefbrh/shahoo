@@ -2,6 +2,12 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-14 — Private reboot recovery and missed-run evidence
+
+- Merge the reviewed worker-supervision package and prepare a native PostgreSQL virtual-account service on a verified retained cluster copy; preserve the original database and existing task identities.
+- Record one actual private reboot, automatic service/worker recovery, paired missed-run execution and observed readiness timing bounds. Preserve the initial cold-start monitor alert and later scheduled success separately.
+- Document explicit UTC reconciliation of the PS5 evaluator's raw failure, verified against PS7 and Node; stop private services, disable probes and restore original dependencies without repeating successful suites or deleting data.
+
 ## 2026-12-14 — Bounded Windows worker descendants and trigger boundaries
 
 - Preserve explicit trigger end boundaries and give finite worker/monitor schedules a matching end date for missed-run eligibility.

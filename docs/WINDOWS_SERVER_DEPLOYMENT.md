@@ -2,7 +2,7 @@
 
 **Target:** dedicated Windows Server 2022/2025 (or Windows 10/11 Pro) VPS. **Supported path:** Node.js under NSSM behind Caddy, PostgreSQL 16 on the same host. Alternative: Docker/Linux ([VPS_DEPLOYMENT.md](VPS_DEPLOYMENT.md)). See also [architecture/env reference](SELF_HOSTING_ARCHITECTURE.md), [backup/restore](BACKUP_RESTORE_RUNBOOK.md), [go-live checklist](RELEASE_CHECKLIST.md).
 
-**Status:** the separate VPS agent reports private Windows Server 2025 database, loopback app/browser and synthetic scratch-restore results on `b15f0a1`; see the attributed host checkpoint in [STATUS.md](STATUS.md) and [Issue #16](https://github.com/shahoo-workspace/shahoo/issues/16#issuecomment-7646203116). The originating agent reviewed the returned documentation, not the raw host logs. This is not Production or real service/task/reboot acceptance. The host campaign created its database with SQL, not `create-database.ps1`. A separate disposable native-CI fixture now calls the shipping fresh-create helper; exact results belong in its Issue #16 PR. `migrate-db.ps1` execution on the private host was reported. Remaining gates are in [section 11](#11-not-yet-verified-on-a-real-host).
+**Status:** private Server 2025 acceptance now includes actual least-privilege services/tasks, database/media recovery, compatible code rollback and bounded worker descendants through merged PR #120. Reboot/recovery measurements and any unaccepted controls are recorded in [STATUS.md](STATUS.md) and [Issue #16](https://github.com/shahoo-workspace/shahoo/issues/16); the older attributed host checkpoint remains historical. This is not Production acceptance. The private database was created with SQL; shipping fresh-create helper acceptance on the owner host remains separate from its disposable native-CI fixture. Remaining gates are in [section 11](#11-not-yet-verified-on-a-real-host).
 
 ## 0. Next owner-VPS campaign — private laboratory first
 
@@ -236,6 +236,20 @@ When rebinding reviewed custom maintenance actions with `Register-ShahooLimitedT
 
 Installers stop the existing service, write and read back the NSSM values, then restart it. Paths must be absolute local drive paths (no UNC or `%` expansion); display names must be unique (repair an ambiguous label via a reviewed SCM procedure). Run one operator at a time. A failed write/readback leaves the service **stopped**: reapply a known release; never start a partly changed service.
 
+### 9.1. Controlled reboot and missed-run rehearsal
+
+Obtain approval for the actual VM reboot and verify recovery access first: the lab may share the machine hosting the operator's Codex/RDP session. Save the plan, baseline boot timestamp, service start modes/dependencies, task definitions and restricted post-boot evidence paths before requesting shutdown. Use a clean reboot without forcing applications closed; accepting a shutdown request is not evidence of a completed boot.
+
+For a private local PostgreSQL fixture, prepare a native service with its dedicated virtual identity and explicit loopback binding. Give that identity read/execute on verified binaries and modify only on its data/log tree. If a new data root is necessary, stop the source cluster, reject reparse/path overrides, verify the physical copy and retain the original. Never start both clusters on the same port. Check the active data path and synthetic database identity before relying on automatic startup. Temporarily order only the owned PG, app and proxy services; restore their original start modes/dependencies afterward.
+
+Use S4U/Limited boot tasks and a separate limited observer, never SYSTEM as a task-logon workaround. Reuse the protected registration credentials through the existing helper; preserve the distinction between an account password used during registration and the S4U task's logon type. Prove the observer's output, System-log, task-query and service-query access before reboot. Record the first observed app/proxy readiness, a post-boot success-only worker heartbeat and task results. Report observed timing bounds and observer startup/poll delays rather than claiming the exact instant readiness became available. A monitor that runs before readiness/heartbeat recovery should fail closed and alert; retain that failure and record any later scheduled success separately.
+
+Normalize ISO timestamps with `DateTimeOffset.UtcDateTime` before comparing them, including `DateTime` objects returned by newer `ConvertFrom-Json` versions. In Windows PowerShell 5.1, casting a `Z` string to `DateTime` can produce a local value; subtracting/comparing its ticks with a UTC boot value can shift the result by an hour. Retain the original evaluator output and reconcile the same raw records in both PowerShell versions with an independent calculation. Correcting evidence math does not require rerunning a successful reboot or changing acceptance assertions.
+
+For a discriminating missed-run control, give each positive/negative task one future time boundary and an end boundary, with identical account/action/settings except `StartWhenAvailable`. Use paired tasks at several times if the shutdown duration is uncertain. Select pairs whose boundary demonstrably lies between the old System EventLog stop and the new OS boot; require automatic positive execution and no negative execution, without manual starts. Future on-time triggers on the same task can confound this comparison: no late catch-up then does not establish that the OS setting is broken. Wait through the bounded catch-up window, retain an inconclusive outcome, and do not loosen assertions to claim success.
+
+Keep cleanup separate from collection. Do not stop a live observer before its deadline unless cancelling the test. After collecting results, disable only the dedicated probe tasks, stop the private services, restore their start modes/dependencies, and retain original data, the service-owned copy and failure evidence. Reuse earlier application/backup/overlap/timeout successes when their inputs have not changed.
+
 ## 10. Troubleshooting
 
 | Symptom | Cause / action |
@@ -258,10 +272,10 @@ Installers stop the existing service, write and read back the NSSM values, then 
 ## 11. Not yet verified on a real host
 
 - Owner-host execution of `create-database.ps1` and the worker provider-key copy in `prepare-identities.ps1`. The separate CI fixture exercises fresh creation only on its disposable cluster; migration-helper execution was reported only for the private lab. Production upgrade acceptance remains separate.
-- Owner-VPS installation: domain/local policy, ACLs, binary/ancestor integrity, a real reboot and service/task recovery after it.
+- Production-target installation/policy and final operational acceptance. Private identities/ACLs and one actual clean reboot/service/task recovery have scoped evidence in STATUS; they do not verify another target or every outage type.
 - Public DNS, HTTPS certificate issuance and renewal; IIS/ARR behaviour on a real IIS host.
-- Real operational workload, legacy-data upgrade and independently accepted backup/media recovery. The reported synthetic scratch-restore fixture uses simulated service/task boundaries.
-- A successful and a failed upgrade/rollback on the owner host (CI uses synthetic releases only).
+- Real operational workload, legacy-data upgrade and off-site recovery. Private synthetic DB/media recovery now includes actual service/task boundaries; preserve that scope rather than treating it as a Production-data rehearsal.
+- A distinct application/schema upgrade on the owner host. Private successful/failed candidate handling and compatible same-build code rollback are accepted evidence, not general migration rollback.
 - Real payment/SMS/shipping providers, Torob, provider reachability from the VPS and external alert delivery.
 
 ## 12. Store settings after first sign-in
