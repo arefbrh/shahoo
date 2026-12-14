@@ -2,7 +2,7 @@
 
 **Target:** dedicated Windows Server 2022/2025 (or Windows 10/11 Pro) VPS. **Supported path:** Node.js under NSSM behind Caddy, PostgreSQL 16 on the same host. Alternative: Docker/Linux ([VPS_DEPLOYMENT.md](VPS_DEPLOYMENT.md)). See also [architecture/env reference](SELF_HOSTING_ARCHITECTURE.md), [backup/restore](BACKUP_RESTORE_RUNBOOK.md), [go-live checklist](RELEASE_CHECKLIST.md).
 
-**Status:** private Server 2025 acceptance now includes actual least-privilege services/tasks, database/media recovery, compatible code rollback and bounded worker descendants through merged PR #120. Reboot/recovery measurements and any unaccepted controls are recorded in [STATUS.md](STATUS.md) and [Issue #16](https://github.com/shahoo-workspace/shahoo/issues/16); the older attributed host checkpoint remains historical. This is not Production acceptance. The private database was created with SQL; shipping fresh-create helper acceptance on the owner host remains separate from its disposable native-CI fixture. Remaining gates are in [section 11](#11-not-yet-verified-on-a-real-host).
+**Status:** private Server 2025 acceptance includes actual services/tasks, recovery, compatible rollback, bounded workers and reboot/catch-up through merged PR #121. The shipping fresh-create helper also passed on a separate fresh SCRAM cluster with real console prompts; bootstrap/migration on that new target has not run. Scoped results are in [STATUS.md](STATUS.md) and [Issue #16](https://github.com/shahoo-workspace/shahoo/issues/16); older SQL-created and CI fixtures remain separate. This is not Production acceptance. Remaining gates are in [section 11](#11-not-yet-verified-on-a-real-host).
 
 ## 0. Next owner-VPS campaign — private laboratory first
 
@@ -91,6 +91,7 @@ Elevated PowerShell in the project directory. **The service must never start bef
    powershell -File scripts\windows\protect-admin-env.ps1 -EnvFile .env.monitor
    ```
 5. **Create the admin role and database** (fresh PostgreSQL only; prompts for the `postgres` password chosen in the PostgreSQL installer): `powershell -File scripts\windows\create-database.ps1`
+   Use a real interactive console: piping ordinary stdin does not satisfy Windows PowerShell's secure `Read-Host` prompt. The private-host rehearsal used an owned Windows console with its actual console input/output handles; no `Read-Host` override or CI marker was used. Keep the typed confirmation and secure prompt intact. Stop after fresh creation before proceeding if validating this step alone; the runtime role, NOLOGIN migration owner and schema do not exist yet.
 6. **Create the migration owner and runtime roles** (type `BOOTSTRAP` when asked): `powershell -File scripts\windows\bootstrap-db.ps1 -EnvFile .env.admin`
 7. **Apply migrations** (currently through `0026`): `powershell -File scripts\windows\migrate-db.ps1`
 8. **Build** (always rebuild after updating code):
@@ -260,6 +261,7 @@ Keep cleanup separate from collection. Do not stop a live observer before its de
 | `Stop SHAHOO services…` / `Disable SHAHOO tasks before changing ACLs.` | Stop `ShahooStore` and `Caddy`, disable all `SHAHOO_*` tasks, re-run `prepare-identities.ps1 -Apply`. |
 | `Release, media and backup roots must be disjoint.` / `Never apply project ACLs to a drive root.` | Put media (e.g. `C:\shahoo-data\media`) outside the project and not on a drive root. |
 | `psql.exe not found` | Install PostgreSQL 16 or pass `-PsqlPath` (create-database). |
+| `Get-Acl` found but `Microsoft.PowerShell.Security` cannot load | A Windows PowerShell 5.1 child launched by pwsh can inherit incompatible module directories. Open a clean Windows PowerShell session or supply its standard user/Program Files/System32 WindowsPowerShell module paths to that child and restore the parent's value afterward. Do not change execution policy or weaken the ACL reader. |
 | `Set a real administrator password (16+ characters)…` | Replace the `replace_with_…` placeholder in `RESTORE_DATABASE_URL`. |
 | `Migration failed … The failing file was rolled back.` with `0024 preflight blocked` | Legacy rows violate a new CHECK; keep writers stopped and follow section 4. |
 | Readiness fails | Read `logs\app\service-stderr.log`; check `DATABASE_URL`, migrations, media access. |
@@ -271,7 +273,7 @@ Keep cleanup separate from collection. Do not stop a live observer before its de
 
 ## 11. Not yet verified on a real host
 
-- Owner-host execution of `create-database.ps1` and the worker provider-key copy in `prepare-identities.ps1`. The separate CI fixture exercises fresh creation only on its disposable cluster; migration-helper execution was reported only for the private lab. Production upgrade acceptance remains separate.
+- Fresh-target `bootstrap-db.ps1`/`migrate-db.ps1` and worker provider-key projection in `prepare-identities.ps1`. Actual fresh creation alone is now accepted in a separate private SCRAM cluster; older migration/role checks used a different SQL-created target. Production upgrade acceptance remains separate.
 - Production-target installation/policy and final operational acceptance. Private identities/ACLs and one actual clean reboot/service/task recovery have scoped evidence in STATUS; they do not verify another target or every outage type.
 - Public DNS, HTTPS certificate issuance and renewal; IIS/ARR behaviour on a real IIS host.
 - Real operational workload, legacy-data upgrade and off-site recovery. Private synthetic DB/media recovery now includes actual service/task boundaries; preserve that scope rather than treating it as a Production-data rehearsal.

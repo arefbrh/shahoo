@@ -8,7 +8,7 @@
 
 | موضوع | وضعیت |
 | --- | --- |
-| انتشار | **تأییدنشده برای Production.** سرویس/task، بازیابی DB/media، rollback کد سازگار و یک clean reboot خصوصی با catch-up موفق بررسی شدند؛ پذیرش مقصد نهایی، ارتقای schema، off-site و ارائه‌دهنده‌های واقعی باقی‌اند |
+| انتشار | **تأییدنشده برای Production.** سرویس/task، بازیابی، rollback سازگار، reboot/catch-up و helper ساخت DB تازه در lab خصوصی بررسی شدند؛ bootstrap/migration نصب تازه، ارتقای schema، off-site و گیت‌های بیرونی باقی‌اند |
 | هدف استقرار | VPS، ترجیحاً **ویندوز** با NSSM + Caddy ([راهنما](WINDOWS_SERVER_DEPLOYMENT.md)). لینوکس/Docker مسیر جایگزین است ([راهنما](VPS_DEPLOYMENT.md)). Vercel/Neon فقط سابقهٔ Preview/Staging است |
 | دیتابیس | migrationهای ریشه `0002`–`0026`. وضعیت اعمال `0023`–`0026` روی سرویس‌های زنده مستقلاً بررسی نشده است؛ فایل‌های مخزن اثبات اجرای migration نیستند |
 | پرداخت | PayPing، زرین‌پال، زیبال و درگاه آزمایشی داخلی در کد هستند؛ همه پیش‌فرض خاموش و fail-closed. هیچ‌کدام با حساب واقعی تست نشده ([راهنما](PAYMENT_AND_SMS_INTEGRATION.md)) |
@@ -81,7 +81,11 @@ clean reboot واقعی با مجوز D-021 در 2026-12-14 انجام شد. Pos
 
 پس از بوت، OID برابر 17512، marker برابر checkpoint-A و هر ۲۵ نام ledger با migrationهای ریشه تطبیق داشتند؛ listenerها فقط loopback بودند. cleanup موفق، شش تسک جدید را غیرفعال و سه سرویس خصوصی را متوقف/Manual و وابستگی‌های app/proxy را به حالت قبلی بازگرداند؛ پنج تسک اصلی غیرفعال ماندند. اصل cluster، کپی سرویس، snapshotها و شکست‌های خام حفظ‌اند؛ برای شروع بعدی PG از سرویس جدید استفاده کنید و cluster قبلی را هم‌زمان روی ۵۴۳۲ اجرا نکنید. جزئیات خام/بازبینی‌شده در evidence خصوصی کمپین و خلاصهٔ پذیرش در #16/#23/#26 است.
 
-**گام بعد:** بازبینی بستهٔ مستندات این پذیرش؛ سپس fresh-install helper و ارتقای واقعی نسخه/schema، off-site recovery و HTTPS/هشدار/ارائه‌دهندهٔ بیرونی. reboot بیشتر یا تکرار شواهد موفق برای اصلاح گزارش لازم نیست. Production تأیید نشده و نقشهٔ LOCAL همان **۶ از ۶** است.
+[PR #121](https://github.com/shahoo-workspace/shahoo/pull/121) پس از بازبینی نهایی، تأیید مالک و هر هشت job موفق روی head و main در `80afad87ec33aae708a1fe132158f852fe7dcd9f` ادغام شد. سپس helper اصلی و بدون تغییر `create-database.ps1` روی cluster کاملاً تازهٔ SCRAM در loopback:5440 اجرا شد؛ فقط postgres و سه دیتابیس پیش‌فرض پیش از آزمون وجود داشتند. تأیید متنی و prompt امن واقعی با کنسول متعلق به فرایند، بدون جایگزینی Read-Host یا جعل CI، پاسخ گرفتند. لغو پیش از درخواست رمز، ساخت operator LOGIN/SUPERUSER و DB با مالکیت درست و UTF8، پذیرش رمز درست/رد رمز غلط و رد برخورد مقصد موجود بدون تغییر password hash/OIDها موفق بودند.
+
+این اجرا پس از حفظ خطاهای پیش‌بررسی stdin، wrapper کنسول، newline فایل DPAPI و مسیر ماژول فرزند PS5 ادامه یافت؛ initdb موفق دوباره اجرا نشد. فقط PSModulePath فرزند Windows PowerShell به مسیرهای سازگار همان نسخه تنظیم و مقدار قبلی بازگردانده شد؛ policy و فایل helper تغییر نکردند. هفت config اصلی و pg_control کلاستر قبلی ثابت ماندند. DB تازه خالی و سرویس مجازی `ShahooLabFreshPg20261214` با داده/اعتبارنامه‌های مصنوعی محافظت‌شده حفظ شدند؛ این سرویس نیز متوقف/Manual و پورت ۵۴۴۰ آزاد است. bootstrap و migration روی DB تازه اجرا نشده‌اند؛ شواهد قدیمی آن‌ها با این مقصد یکی فرض نشوند.
+
+**گام بعد:** بازبینی بستهٔ پذیرش helper؛ سپس اجرای واقعی bootstrap/migration روی همین مقصد تازه و ارتقای واقعی نسخه/schema، off-site recovery و HTTPS/هشدار/ارائه‌دهندهٔ بیرونی. تکرار ساخت موفق DB، reboot یا مجموعه‌های موفق برنامه لازم نیست. چهار سرویس خصوصی متوقف/Manual، تسک‌های قبلی غیرفعال و داده‌ها حفظ‌اند. Production تأیید نشده و نقشهٔ LOCAL همان **۶ از ۶** است.
 
 ## ۳. کارهایی که فقط مالک می‌تواند انجام دهد یا تأیید کند
 
@@ -111,7 +115,7 @@ clean reboot واقعی با مجوز D-021 در 2026-12-14 انجام شد. Pos
 | درگاه آزمایشی داخلی | بله | تست محلی | اجرا روی VPS |
 | پیامک OTP و سفارش (۴ پنل، `sms_outbox`) | بله | mock | قالب تأییدشده و ارسال آزمایشی واقعی |
 | رسانه (دیسک محلی / S3) | بله | دیسک: تست؛ S3: آپلود/خواندن/حذف روی Staging (2026-12-01) | جریان دیسک در lab ویندوز گزارش شده؛ پذیرش storage/recovery عملیاتی باقی است |
-| استقرار ویندوز (NSSM، Caddy، Scheduled Task، هویت‌ها، backup/restore) | بله | CI و سرویس/task واقعی، بازیابی خصوصی DB/media، rollback سازگار و یک clean reboot با worker/catch-up و بازیابی بعدی مانیتور بررسی شدند؛ fresh-create و ارتقای schema/مقصد نهایی هنوز جداست | پذیرش باقی‌ماندهٔ VPS (GitHub #16/#23/#26/#27/#28) |
+| استقرار ویندوز (NSSM، Caddy، Scheduled Task، هویت‌ها، backup/restore) | بله | سرویس/task، recovery، rollback سازگار، reboot/catch-up و helper واقعی ساخت DB تازه بررسی شدند؛ bootstrap/migration نصب تازه و upgrade/schema/مقصد نهایی جداست | پذیرش باقی‌ماندهٔ VPS (GitHub #16/#23/#26/#27/#28) |
 | Docker/لینوکس | بله | CI | تمرین روی سرور |
 | پایش، هشدار، health | بله | heartbeat و هشدار محلی؛ cold-start alert، اجرای بعدی موفق مانیتور و کنترل missed run در یک reboot خصوصی تأیید شدند | تحویل هشدار بیرونی و پذیرش مقصد نهایی |
 
@@ -141,10 +145,9 @@ clean reboot واقعی با مجوز D-021 در 2026-12-14 انجام شد. Pos
 
 | # | بخش | مشکل | وضعیت | قبلی | GitHub |
 | --- | --- | --- | --- | --- | --- |
-| T41 | استقرار | ساخت تازهٔ DB ویندوز و حفاظت operator در PR #113 ادغام و بومی CI تأیید شد؛ اجرای helper روی مقصد تازهٔ lab مالک و پذیرش عملیاتی میزبان هنوز جداست | 🟡 | — | [#16](https://github.com/shahoo-workspace/shahoo/issues/16) |
 | T13 | استقرار | هویت/ACL، service/task، heartbeat، DB/media recovery، rollback سازگار و یک reboot/catch-up خصوصی بررسی شدند؛ provider-key projection تازه، ارتقای واقعی schema و پذیرش مقصد نهایی باقی‌اند | 🟡 | 43، 47 | [#23](https://github.com/shahoo-workspace/shahoo/issues/23)، [#26](https://github.com/shahoo-workspace/shahoo/issues/26)، [#27](https://github.com/shahoo-workspace/shahoo/issues/27)، [#28](https://github.com/shahoo-workspace/shahoo/issues/28) |
 | T14 | عملیات | ✔ اسکریپت نسخهٔ رمزنگاری‌شدهٔ خارج از سرور (age + rclone) برای لینوکس (تست‌شده) و ویندوز (اجرانشده) و هشدار monitor؛ باقی‌مانده: ساخت کلید و فضای ذخیره‌سازی توسط مالک (runbook بخش ۷.۱) و یک تمرین بازیابی | 🟡 + مالک | 33 |  |
-| T15 | استقرار | پذیرش خصوصی DB/UI، service/task، recovery، reboot و catch-up ثبت شد؛ fresh-install، upgrade/schema و گیت‌های بیرونی برای مقصد نهایی باقی‌اند | 🟡 پذیرش عملیاتی | — | [#16](https://github.com/shahoo-workspace/shahoo/issues/16) |
+| T15 | استقرار | پذیرش خصوصی DB/UI، service/task، recovery، reboot/catch-up و fresh-create ثبت شد؛ bootstrap/migration نصب تازه، upgrade/schema و گیت‌های بیرونی باقی‌اند | 🟡 پذیرش عملیاتی | — | [#16](https://github.com/shahoo-workspace/shahoo/issues/16) |
 
 ### 🟡 متوسط
 
@@ -179,6 +182,7 @@ clean reboot واقعی با مجوز D-021 در 2026-12-14 انجام شد. Pos
 
 | قبلی | کار |
 | --- | --- |
+| T41 | ساخت تازهٔ DB ویندوز و حفاظت operator؛ کد/CI در PR #113 و اجرای واقعی بدون mock روی cluster تازهٔ SCRAM مالک تأیید شد؛ bootstrap/migration نصب تازه و پذیرش گستردهٔ #16 جداست |
 | T40 | بازبینی مرورگر موبایل/کیبورد/فاکتور و اصلاح بازخورد کوپن؛ [PR #112](https://github.com/shahoo-workspace/shahoo/pull/112)، CI head و main موفق؛ بدون ادعای WCAG کامل، چاپگر بومی یا سرویس واقعی |
 | T26 | محافظ portable خروجی مرورگر و PNG/verdict روی Linux/Windows؛ ادغام [PR #108](https://github.com/shahoo-workspace/shahoo/pull/108)، #94 پس از پذیرش بسته شد |
 | T38 | مهلت query/pool/transaction و بازیابی اتصال دانشنامه؛ PostgreSQL واقعی و CI موفق، ادغام [PR #109](https://github.com/shahoo-workspace/shahoo/pull/109)؛ داده و پذیرش خارجی #37 باقی است |
