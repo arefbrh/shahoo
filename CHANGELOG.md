@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-14 — Real private fresh-database helper acceptance
+
+- Verify the unchanged shipping database-creation helper with real console confirmation/secure prompts on a separate SCRAM cluster; typed cancellation, fresh UTF8/operator ownership, authentication and collision non-mutation passed.
+- Document Windows PowerShell child module-path compatibility and console requirements; retain prior setup failures and protected synthetic credentials/data. Fresh bootstrap/migrations remain separate; stop the new private service without repeating successful application suites.
+
 ## 2026-12-14 — Private reboot recovery and missed-run evidence
 
 - Merge the reviewed worker-supervision package and prepare a native PostgreSQL virtual-account service on a verified retained cluster copy; preserve the original database and existing task identities.
