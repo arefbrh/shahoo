@@ -179,6 +179,8 @@ Keep the physical release outside an operator profile, for example `C:\Shahoo\re
 - The monitor reports a missing heartbeat or one older than 14 minutes (two intervals plus one timeout). A missing heartbeat is expected until the first successful worker run.
 - The web installer grants `ShahooMonitor` only `SERVICE_QUERY_STATUS` on the application service object. The monitor queries that exact service and reports missing/denied status as unhealthy; it receives no service start/stop/configuration or private registry rights.
 - The repeating triggers expire after 3,650 days; re-register before then.
+- Finite repeating time triggers also carry an explicit `EndBoundary`; task registration preserves it. `StartWhenAvailable` applies to time triggers with an end boundary or infinite repetition. Catch-up is queued, not an immediate retry; Microsoft's documented default queue delay is 10 minutes ([Task Scheduler setting](https://learn.microsoft.com/en-us/windows/win32/taskschd/tasksettings-startwhenavailable)). A past-due registration rehearsal does not establish recovery after a real host reboot.
+- The Windows worker launches Node suspended, assigns it to a non-inherited Windows Job with `KILL_ON_JOB_CLOSE`, then resumes it. If Task Scheduler terminates the PowerShell action at four minutes, closing that job also terminates Node and its descendants. Ordinary `& node` can leave Node running after its parent is terminated, allowing a later trigger to overlap it despite `IgnoreNew`. Job setup fails closed; the worker preserves Node's exit code and writes its heartbeat only after success. Re-registering schedules does not change an already-running action: stop maintenance tasks before updating their script files.
 
 ## 6. Identities and ACLs
 

@@ -62,6 +62,7 @@ if ($CreateScheduledTasks -and $isAdmin) {
     if ($node -match '["\r\n]') { throw "Use a reviewed Node executable path." }
     $workerAction = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -File `"$workerScript`" -NodePath `"$node`""
     $workerTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+    $workerTrigger.EndBoundary = ([DateTime]$workerTrigger.StartBoundary).AddDays(3650).ToString("s")
     $workerSettings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 4) -StartWhenAvailable
     Register-ShahooLimitedTask -TaskName "SHAHOO_Release_Expired_Holds" -Action $workerAction -Trigger $workerTrigger -Settings $workerSettings -Account "ShahooWorker" | Out-Null
 
@@ -85,6 +86,7 @@ if ($CreateScheduledTasks -and $isAdmin) {
     $monitorMode = if ($DatabaseRunsOutsideWindowsService) { " -DatabaseRunsOutsideWindowsService" } else { "" }
     $monitorAction = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$MonitorScript`" -EnvFile .env.monitor$monitorMode"
     $monitorTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+    $monitorTrigger.EndBoundary = ([DateTime]$monitorTrigger.StartBoundary).AddDays(3650).ToString("s")
     Register-ShahooLimitedTask -TaskName "SHAHOO_Health_Monitor_5min" -Action $monitorAction -Trigger $monitorTrigger -Description "پایش پیوسته سلامت سایت و منابع سرور ویندوز" -Account "ShahooMonitor" | Out-Null
     Write-Host "تسک زمان‌بندی‌شده پایش سلامت ۵ دقیقه‌ای (SHAHOO_Health_Monitor_5min) با موفقیت ثبت شد." -ForegroundColor Green
 }

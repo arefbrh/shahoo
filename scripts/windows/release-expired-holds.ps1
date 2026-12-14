@@ -20,8 +20,9 @@ if (-not $config.DATABASE_URL) { throw "Configure DATABASE_URL before starting t
 foreach ($key in $config.Keys) { Set-Item -Path "Env:$key" -Value $config[$key] }
 $env:NODE_ENV = "production"
 $node = Resolve-ShahooNodeExecutable $NodePath
-& $node --experimental-transform-types --import ./scripts/ts-alias-register.mjs scripts/release-expired-holds.mjs
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+. (Join-Path $PSScriptRoot "worker-process.ps1")
+$workerExitCode = Invoke-ShahooWorkerProcess -FilePath $node -ArgumentList @("--experimental-transform-types", "--import", "./scripts/ts-alias-register.mjs", "scripts/release-expired-holds.mjs") -WorkingDirectory (Get-Location).Path
+if ($workerExitCode -ne 0) { exit $workerExitCode }
 $logDir = Join-Path (Get-Location) "logs\worker"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 [System.IO.File]::WriteAllText((Join-Path $logDir "worker-heartbeat"), [DateTime]::UtcNow.ToString("o"))

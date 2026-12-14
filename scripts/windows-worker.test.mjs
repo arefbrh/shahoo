@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,7 +57,7 @@ test("Windows worker and monitor share a success-only heartbeat in the logs dire
   const monitor = readScript("monitor-health");
   assert.match(
     worker,
-    /release-expired-holds\.mjs\s+if \(\$LASTEXITCODE -ne 0\) \{ exit \$LASTEXITCODE \}/,
+    /release-expired-holds\.mjs"\).*\r?\nif \(\$workerExitCode -ne 0\) \{ exit \$workerExitCode \}/,
   );
   assert.match(
     worker,
@@ -68,3 +68,90 @@ test("Windows worker and monitor share a success-only heartbeat in the logs dire
     /Join-Path \$ProjectRoot "logs\\worker\\worker-heartbeat"[\s\S]*if \(-not \$heartbeat\)[\s\S]*LastWriteTimeUtc\)\.TotalMinutes -gt 14/,
   );
 });
+
+test(
+  "worker supervision preserves arguments/exit status and kills descendants when its host dies",
+  { skip: process.platform !== "win32" },
+  async (t) => {
+    const root = mkdtempSync(join(tmpdir(), "shahoo worker job "));
+    const helper = fileURLToPath(new URL("./windows/worker-process.ps1", import.meta.url));
+    const fixture = join(root, "native child.cjs");
+    const runner = join(root, "supervisor.ps1");
+    const captured = join(root, "args.json"),
+      pidFile = join(root, "pid.json"),
+      leafFile = join(root, "leaf.json");
+    writeFileSync(
+      fixture,
+      `const fs=require('node:fs'),{spawn}=require('node:child_process'); const [mode,file,...args]=process.argv.slice(2); if(mode==='exit'){fs.writeFileSync(file,JSON.stringify(args));fs.writeSync(1,'worker stdout sentinel');fs.writeSync(2,'worker stderr sentinel');process.exit(7)} fs.writeFileSync(file,JSON.stringify({pid:process.pid}));if(mode==='hold')spawn(process.execPath,[__filename,'leaf',args[0]],{windowsHide:true,stdio:'ignore'});setInterval(()=>{},1000);`,
+    );
+    writeFileSync(
+      runner,
+      `param($Helper,$Node,$Fixture,$Mode,$Marker,$Leaf)\n. $Helper\n$arguments=@($Fixture,$Mode,$Marker);if($Mode -eq 'exit'){$arguments+=@('space value','quote"value','trailing\\')}else{$arguments+=@($Leaf)}\n$code=Invoke-ShahooWorkerProcess -FilePath $Node -ArgumentList $arguments -WorkingDirectory (Split-Path $Fixture)\nexit $code\n`,
+    );
+    let host;
+    let hostClosed;
+    const pids = [];
+    const alive = (pid) => {
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    t.after(async () => {
+      if (host?.exitCode === null) host.kill();
+      for (const pid of pids) if (alive(pid)) process.kill(pid);
+      if (hostClosed) await hostClosed;
+      rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 50 });
+    });
+    const args = ["-NoProfile", "-File", runner, helper, process.execPath, fixture];
+    const exited = spawnSync("powershell.exe", [...args, "exit", captured, leafFile], {
+      encoding: "utf8",
+      timeout: 20_000,
+      windowsHide: true,
+    });
+    assert.ifError(exited.error);
+    assert.equal(exited.status, 7, exited.stderr);
+    assert.match(exited.stdout, /worker stdout sentinel/);
+    assert.match(exited.stderr, /worker stderr sentinel/);
+    assert.deepEqual(JSON.parse(readFileSync(captured, "utf8")), [
+      "space value",
+      'quote"value',
+      "trailing\\",
+    ]);
+    host = spawn("powershell.exe", [...args, "hold", pidFile, leafFile], {
+      windowsHide: true,
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    hostClosed = new Promise((resolve) => host.once("close", resolve));
+    let diagnostic = "";
+    host.stderr.on("data", (chunk) => {
+      diagnostic = (diagnostic + chunk).slice(-1500);
+    });
+    const deadline = Date.now() + 20_000;
+    while (
+      (!existsSync(pidFile) || !existsSync(leafFile)) &&
+      Date.now() < deadline &&
+      host.exitCode === null
+    )
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(
+      existsSync(pidFile) && existsSync(leafFile),
+      diagnostic || "Native descendants did not start",
+    );
+    pids.push(
+      JSON.parse(readFileSync(pidFile, "utf8")).pid,
+      JSON.parse(readFileSync(leafFile, "utf8")).pid,
+    );
+    assert.ok(pids.every(alive));
+    host.kill(); // Deliberately terminate only the supervisor, never /T or its children.
+    const stopped = Date.now() + 5000;
+    while (pids.some(alive) && Date.now() < stopped)
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(
+      pids.every((pid) => !alive(pid)),
+      "A descendant survived the supervisor job handle closing",
+    );
+  },
+);

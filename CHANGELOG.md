@@ -2,6 +2,12 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-14 — Bounded Windows worker descendants and trigger boundaries
+
+- Preserve explicit trigger end boundaries and give finite worker/monitor schedules a matching end date for missed-run eligibility.
+- Supervise worker Node descendants with a kill-on-close Windows Job so terminating the scheduled PowerShell action cannot leave an orphan overlapping the next run; retain exit status, output and success-only heartbeat.
+- Record the actual limited-account four-minute termination check and reuse successful overlap evidence. Past-due registration did not catch up within the observed window; missed-run/reboot acceptance remains open.
+
 ## 2026-12-13 — Private native recovery and release rollback
 
 - Let database/media recovery target dedicated SHAHOO service/task names while preserving destination, archive, schema and role gates.

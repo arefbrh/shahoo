@@ -154,9 +154,16 @@ catch { if (`$_.Exception -is [UnauthorizedAccessException] -or `$_.Exception.In
     $repeat = $workerTask.Triggers[0].Repetition
     if ([Xml.XmlConvert]::ToTimeSpan($repeat.Interval).TotalMinutes -ne 5 -or
         [Xml.XmlConvert]::ToTimeSpan($repeat.Duration).TotalDays -ne 3650 -or
+        -not $workerTask.Triggers[0].EndBoundary -or
+        ([DateTime]$workerTask.Triggers[0].EndBoundary - [DateTime]$workerTask.Triggers[0].StartBoundary).TotalDays -ne 3650 -or
         [Xml.XmlConvert]::ToTimeSpan($workerTask.Settings.ExecutionTimeLimit).TotalMinutes -ne 4 -or
         $workerTask.Settings.MultipleInstances -ne "IgnoreNew" -or -not $workerTask.Settings.StartWhenAvailable) {
         throw "Unexpected registered worker schedule or execution policy"
+    }
+    $monitorTask = Get-ScheduledTask -TaskName "SHAHOO_Health_Monitor_5min"
+    if (-not $monitorTask.Triggers[0].EndBoundary -or
+        ([DateTime]$monitorTask.Triggers[0].EndBoundary - [DateTime]$monitorTask.Triggers[0].StartBoundary).TotalDays -ne 3650) {
+        throw "Registered monitor trigger lost its finite catch-up boundary"
     }
     foreach ($pair in @(@("SHAHOO_Release_Expired_Holds","ShahooWorker"), @("SHAHOO_Daily_Database_Backup","ShahooDbBackup"), @("SHAHOO_Daily_Media_Backup","ShahooMediaBackup"), @("SHAHOO_Health_Monitor_5min","ShahooMonitor"))) {
         $principal = (Get-ScheduledTask -TaskName $pair[0]).Principal
