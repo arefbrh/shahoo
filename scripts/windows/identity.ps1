@@ -189,6 +189,7 @@ function Register-ShahooLimitedTask {
         }
         $registeredTrigger = $definition.Triggers.Create($type)
         $registeredTrigger.StartBoundary = $Trigger.StartBoundary
+        if ($Trigger.EndBoundary) { $registeredTrigger.EndBoundary = $Trigger.EndBoundary }
         $registeredTrigger.Enabled = $true
         if ($type -eq 2) { $registeredTrigger.DaysInterval = $Trigger.DaysInterval }
         if ($Trigger.Repetition.Interval) { $registeredTrigger.Repetition.Interval = $Trigger.Repetition.Interval }

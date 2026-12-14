@@ -2,7 +2,7 @@
 
 > **این تنها گزارش زندهٔ پروژه است.** وضعیت فعلی، کارهای باز، مرزهای ایمنی و قدم بعدی فقط اینجا نوشته می‌شود. هر ایجنت در پایان کارش همین فایل را درجا به‌روز می‌کند (قاعده در [AGENTS.md](../AGENTS.md)). گزارش، handoff یا status جدید نسازید.
 
-**آخرین به‌روزرسانی:** 2026-12-13 · مخزن `shahoo-workspace/shahoo` · شاخهٔ اصلی `main`
+**آخرین به‌روزرسانی:** 2026-12-14 · مخزن `shahoo-workspace/shahoo` · شاخهٔ اصلی `main`
 
 ## ۱. خلاصه در یک نگاه
 
@@ -69,9 +69,13 @@ PR #116 پس از بازبینی، CI موفق و تأیید صریح مالک �
 
 تمرین واقعی بازیابی خصوصی با helperهای اصلی و نام‌های صریح سرویس/task موفق شد: checkpoint هماهنگ DB/media، snapshot مستقل، scratch validation و تعویض اتمیک؛ fingerprint محتوای هر ۱۱۶ جدول، هر ۲۵ migration و مجوزهای runtime تطبیق داشتند. دیتابیس قبلی بدون حذف با اتصال بسته و درخت رسانهٔ قبلی administrator-only حفظ شدند؛ برنامه/proxy و worker/monitor واقعی روی دادهٔ بازیابی‌شده موفق بودند. پارامترهای اختصاصی restore فقط namespace شاهو را می‌پذیرند؛ regression بومی رد نام‌های نامرتبط پیش از خواندن config موفق است.
 
-تمرین release با کپی فیزیکی و build قبلیِ بدون تغییر ورودی برنامه انجام شد: app/proxy و چهار action تسک به candidate رفتند و worker/monitor آن موفق شدند. entry خرابِ عمدی آماده نشد؛ سپس بایت‌های trusted candidate و bindingهای نسخهٔ پایه و actionهای اصلی تسک‌ها بازگردانده شدند. readiness و taskهای واقعی بعد از rollback موفق و OID دیتابیس، ledger و checkpoint بازیابی‌شده ثابت بودند. ثبت مجدد task با -Disabled، حالت نگهداری را از لحظهٔ registration حفظ کرد؛ هویت‌ها، رمزها و policy تغییر نکردند. این شاهدِ code rollback با schema سازگار است، نه ارتقای schema قدیمی یا rollback عمومی migrationها. جزئیات در #16/#23/#27/#28 و PR بستهٔ بازیابی است؛ اصلاحات این بسته تا ادغام PR بعدی وارد main نشده‌اند.
+تمرین release با کپی فیزیکی و build قبلیِ بدون تغییر ورودی برنامه انجام شد: app/proxy و چهار action تسک به candidate رفتند و worker/monitor آن موفق شدند. entry خرابِ عمدی آماده نشد؛ سپس بایت‌های trusted candidate و bindingهای نسخهٔ پایه و actionهای اصلی تسک‌ها بازگردانده شدند. readiness و taskهای واقعی بعد از rollback موفق و OID دیتابیس، ledger و checkpoint بازیابی‌شده ثابت بودند. ثبت مجدد task با -Disabled، حالت نگهداری را از لحظهٔ registration حفظ کرد؛ هویت‌ها، رمزها و policy تغییر نکردند. این شاهدِ code rollback با schema سازگار است، نه ارتقای schema قدیمی یا rollback عمومی migrationها. [PR #119](https://github.com/shahoo-workspace/shahoo/pull/119) پس از بازبینی نهایی، تأیید مالک و موفقیت هر هشت job اجرایی در main `3da572f8f8a46a1194dcd9637c63cd36de6d8ea5` ادغام شد؛ هر هشت job روی main نیز موفق‌اند. جزئیات پذیرش در #16/#23/#27/#28 باقی است.
 
-**گام بعد:** بازبینی/CI بستهٔ بازیابی؛ سپس missed run، توقف اجرای طولانی، overlap و reboot/recovery timing، و گیت‌های fresh-install/ارتقای schema، off-site recovery و HTTPS/هشدار/ارائه‌دهندهٔ بیرونی. پنج تسک خصوصی غیرفعال، دو سرویس متوقف و Manual، DB متوقف و پورت‌های خصوصی آزادند. snapshotها، candidate و تنظیمات محافظت‌شده برای بررسی باقی‌اند؛ هیچ نسخهٔ قبلی حذف نشد. firewall، DNS، ارائه‌دهنده و reboot تغییر نکرد. Production تأیید نشده و نقشهٔ LOCAL همان **۶ از ۶** است.
+بررسی خصوصی Task Scheduler: شاهد موفق overlap حفظ شد؛ یک start و یک completion طی ۱۶۶٫۳ ثانیه، با دو درخواست دستی حین اجرا و عبور از trigger زمانی، بدون instance دوم یا صف‌شدن اجرای بعدی. شکست اولیهٔ محدودیت زمان حفظ شد؛ بازآزمایی با الگوی واقعی `& node` نشان داد والد نزدیک چهار دقیقه متوقف می‌شود ولی Node ادامه می‌دهد. اصلاح جدید، Node را پیش از اجرا در Windows Job با kill-on-close قرار می‌دهد؛ regression واقعی PowerShell برای آرگومان‌ها، stdout/stderr، exit code و توقف دو نسل فرزند موفق شد. آزمون زمان‌بندی‌شدهٔ اصلاح‌شده با ShahooWorker، S4U/Limited، RemoteSigned و PT4M موفق بود: والد و Node متوقف، پالس ثابت و بدون completion عادی؛ heartbeat و تعریف تسک‌های اصلی ثابت ماندند. این اصلاحات در بستهٔ پیگیری هستند و هنوز وارد main نشده‌اند.
+
+helper قبلی EndBoundary را حذف می‌کرد؛ اکنون آن را حفظ می‌کند و triggerهای محدود worker/monitor پایان صریح دارند. با این اصلاح، ثبت trigger گذشته‌موعد با StartWhenAvailable روشن و کنترل منفی خاموش طی ۱۴ دقیقه هیچ اجرای خودکاری نداشت؛ این fixture پذیرش missed run را ثابت نکرد و شکست آن به موفقیت بازطبقه‌بندی نشده است. خاموشی واقعی میزبان/سرویس Scheduler یا reboot در این مرحله انجام نشد.
+
+**گام بعد:** CI/بازبینی بستهٔ اصلاحات scheduler؛ سپس پذیرش واقعی missed run و reboot/recovery timing با مجوز همان عملیات، و گیت‌های fresh-install/ارتقای schema، off-site recovery و HTTPS/هشدار/ارائه‌دهندهٔ بیرونی. پنج تسک اصلی و همهٔ probeهای جدید غیرفعال، دو سرویس متوقف و Manual و DB متوقف‌اند. snapshotها، candidate و تنظیمات محافظت‌شده برای بررسی باقی‌اند؛ هیچ نسخهٔ قبلی حذف نشد. firewall، DNS، ارائه‌دهنده و reboot تغییر نکرد. Production تأیید نشده و نقشهٔ LOCAL همان **۶ از ۶** است.
 
 ## ۳. کارهایی که فقط مالک می‌تواند انجام دهد یا تأیید کند
 
