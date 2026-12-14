@@ -8,7 +8,7 @@
 
 | موضوع | وضعیت |
 | --- | --- |
-| انتشار | **تأییدنشده برای Production.** اجرای خصوصی سرویس/task و تمرین DB/media recovery و code rollback روی Server 2025 موفق بود؛ reboot، سناریوهای عملیاتی باقی‌مانده و ارائه‌دهنده‌های واقعی هنوز پذیرش می‌خواهند |
+| انتشار | **تأییدنشده برای Production.** سرویس/task، بازیابی DB/media، rollback کد سازگار و یک clean reboot خصوصی با catch-up موفق بررسی شدند؛ پذیرش مقصد نهایی، ارتقای schema، off-site و ارائه‌دهنده‌های واقعی باقی‌اند |
 | هدف استقرار | VPS، ترجیحاً **ویندوز** با NSSM + Caddy ([راهنما](WINDOWS_SERVER_DEPLOYMENT.md)). لینوکس/Docker مسیر جایگزین است ([راهنما](VPS_DEPLOYMENT.md)). Vercel/Neon فقط سابقهٔ Preview/Staging است |
 | دیتابیس | migrationهای ریشه `0002`–`0026`. وضعیت اعمال `0023`–`0026` روی سرویس‌های زنده مستقلاً بررسی نشده است؛ فایل‌های مخزن اثبات اجرای migration نیستند |
 | پرداخت | PayPing، زرین‌پال، زیبال و درگاه آزمایشی داخلی در کد هستند؛ همه پیش‌فرض خاموش و fail-closed. هیچ‌کدام با حساب واقعی تست نشده ([راهنما](PAYMENT_AND_SMS_INTEGRATION.md)) |
@@ -71,11 +71,17 @@ PR #116 پس از بازبینی، CI موفق و تأیید صریح مالک �
 
 تمرین release با کپی فیزیکی و build قبلیِ بدون تغییر ورودی برنامه انجام شد: app/proxy و چهار action تسک به candidate رفتند و worker/monitor آن موفق شدند. entry خرابِ عمدی آماده نشد؛ سپس بایت‌های trusted candidate و bindingهای نسخهٔ پایه و actionهای اصلی تسک‌ها بازگردانده شدند. readiness و taskهای واقعی بعد از rollback موفق و OID دیتابیس، ledger و checkpoint بازیابی‌شده ثابت بودند. ثبت مجدد task با -Disabled، حالت نگهداری را از لحظهٔ registration حفظ کرد؛ هویت‌ها، رمزها و policy تغییر نکردند. این شاهدِ code rollback با schema سازگار است، نه ارتقای schema قدیمی یا rollback عمومی migrationها. [PR #119](https://github.com/shahoo-workspace/shahoo/pull/119) پس از بازبینی نهایی، تأیید مالک و موفقیت هر هشت job اجرایی در main `3da572f8f8a46a1194dcd9637c63cd36de6d8ea5` ادغام شد؛ هر هشت job روی main نیز موفق‌اند. جزئیات پذیرش در #16/#23/#27/#28 باقی است.
 
-بررسی خصوصی Task Scheduler: شاهد موفق overlap حفظ شد؛ یک start و یک completion طی ۱۶۶٫۳ ثانیه، با دو درخواست دستی حین اجرا و عبور از trigger زمانی، بدون instance دوم یا صف‌شدن اجرای بعدی. شکست اولیهٔ محدودیت زمان حفظ شد؛ بازآزمایی با الگوی واقعی `& node` نشان داد والد نزدیک چهار دقیقه متوقف می‌شود ولی Node ادامه می‌دهد. اصلاح جدید، Node را پیش از اجرا در Windows Job با kill-on-close قرار می‌دهد؛ regression واقعی PowerShell برای آرگومان‌ها، stdout/stderr، exit code و توقف دو نسل فرزند موفق شد. آزمون زمان‌بندی‌شدهٔ اصلاح‌شده با ShahooWorker، S4U/Limited، RemoteSigned و PT4M موفق بود: والد و Node متوقف، پالس ثابت و بدون completion عادی؛ heartbeat و تعریف تسک‌های اصلی ثابت ماندند. این اصلاحات در بستهٔ پیگیری هستند و هنوز وارد main نشده‌اند.
+بررسی خصوصی Task Scheduler: شاهد موفق overlap حفظ شد؛ یک start و یک completion طی ۱۶۶٫۳ ثانیه، با دو درخواست دستی حین اجرا و عبور از trigger زمانی، بدون instance دوم یا صف‌شدن اجرای بعدی. شکست اولیهٔ محدودیت زمان حفظ شد؛ بازآزمایی با الگوی واقعی `& node` نشان داد والد نزدیک چهار دقیقه متوقف می‌شود ولی Node ادامه می‌دهد. اصلاح جدید، Node را پیش از اجرا در Windows Job با kill-on-close قرار می‌دهد؛ regression واقعی PowerShell برای آرگومان‌ها، stdout/stderr، exit code و توقف دو نسل فرزند موفق شد. آزمون زمان‌بندی‌شدهٔ اصلاح‌شده با ShahooWorker، S4U/Limited، RemoteSigned و PT4M موفق بود: والد و Node متوقف، پالس ثابت و بدون completion عادی؛ heartbeat و تعریف تسک‌های اصلی ثابت ماندند. [PR #120](https://github.com/shahoo-workspace/shahoo/pull/120) با تأیید صریح مالک و هر هشت job موفق روی head و main در `a0fd190e439c41891f3a79ccd35c54cd68678720` ادغام شد؛ مجموعهٔ پروژه ۶۸۵ موفق، صفر شکست و هفت skip توضیح‌دار دارد.
 
-helper قبلی EndBoundary را حذف می‌کرد؛ اکنون آن را حفظ می‌کند و triggerهای محدود worker/monitor پایان صریح دارند. با این اصلاح، ثبت trigger گذشته‌موعد با StartWhenAvailable روشن و کنترل منفی خاموش طی ۱۴ دقیقه هیچ اجرای خودکاری نداشت؛ این fixture پذیرش missed run را ثابت نکرد و شکست آن به موفقیت بازطبقه‌بندی نشده است. خاموشی واقعی میزبان/سرویس Scheduler یا reboot در این مرحله انجام نشد.
+helper قبلی EndBoundary را حذف می‌کرد؛ اکنون آن را حفظ می‌کند و triggerهای محدود worker/monitor پایان صریح دارند. ثبت گذشته‌موعدِ قبلی، بدون reboot، طی ۱۴ دقیقه catch-up نشان نداد و همچنان شاهد موفق محسوب نمی‌شود؛ پذیرش جدید missed run از تمرین واقعی زیر است.
 
-**گام بعد:** CI/بازبینی بستهٔ اصلاحات scheduler؛ سپس پذیرش واقعی missed run و reboot/recovery timing با مجوز همان عملیات، و گیت‌های fresh-install/ارتقای schema، off-site recovery و HTTPS/هشدار/ارائه‌دهندهٔ بیرونی. پنج تسک اصلی و همهٔ probeهای جدید غیرفعال، دو سرویس متوقف و Manual و DB متوقف‌اند. snapshotها، candidate و تنظیمات محافظت‌شده برای بررسی باقی‌اند؛ هیچ نسخهٔ قبلی حذف نشد. firewall، DNS، ارائه‌دهنده و reboot تغییر نکرد. Production تأیید نشده و نقشهٔ LOCAL همان **۶ از ۶** است.
+clean reboot واقعی با مجوز D-021 در 2026-12-14 انجام شد. PostgreSQL native با هویت مجازی `ShahooLabPg20261214` روی کپی مستقل `C:\ShahooLab-20261213\postgres-data-20261214` آماده شد؛ هر ۲۱۹۷ فایل پیش از اجرا با اصل تطبیق داشت. PG/app/proxy خودکار بالا آمدند و worker خودکار heartbeat تازه نوشت. نخستین آمادگی مشاهده‌شدهٔ proxy حداکثر ۱۲۷٫۱ ثانیه پس از بوت و ۱۹۳٫۱ ثانیه پس از درخواست reboot بود؛ ثبت‌کننده ۱۱۰٫۹ ثانیه پس از بوت شروع به ثبت کرد، بنابراین این اعداد کران مشاهده‌شده‌اند، نه زمان دقیق آمادگی یا SLA. نخستین مانیتور در cold start به‌درستی برای readiness ناموفق و heartbeat قدیمی کد ۱ داد؛ پس از فراهم‌شدن پیش‌شرط‌ها، تسک زمان‌بندی‌شدهٔ مستقل در ۰۶:۲۷:۴۴ برلین خودکار اجرا شد و کد صفر/HTTP 200/service Running را ثبت کرد. شکست اول حفظ است.
+
+کنترل missed run در همان بوت، بدون Start دستی، شش موعد داخل فاصلهٔ System EventLog stop تا بوت داشت؛ پس از آخرین trigger و یک دقیقه سکوت، کنترل مثبت در ۰۶:۲۴:۴۵ برلین خودکار اجرا شد و کنترل منفی اجرای متناظر نداشت. نتیجهٔ اولیهٔ evaluator حفظ شد: cast زمان‌های Z در PS5.1 به local، مقایسه با UTC و شمارش‌ها را یک ساعت جابه‌جا کرده بود. بازبینی همان رکوردهای خام با UTC صریح در PS5.1 و PS7 و محاسبهٔ مستقل Node، شش موعد/یک اجرای مثبت/صفر اجرای منفی و زمان‌های بالا را یکسان تأیید کرد؛ هیچ reboot یا تست عملیاتی برای اصلاح محاسبه تکرار نشد. این پذیرش یک clean reboot خصوصی است، نه همهٔ انواع outage.
+
+پس از بوت، OID برابر 17512، marker برابر checkpoint-A و هر ۲۵ نام ledger با migrationهای ریشه تطبیق داشتند؛ listenerها فقط loopback بودند. cleanup موفق، شش تسک جدید را غیرفعال و سه سرویس خصوصی را متوقف/Manual و وابستگی‌های app/proxy را به حالت قبلی بازگرداند؛ پنج تسک اصلی غیرفعال ماندند. اصل cluster، کپی سرویس، snapshotها و شکست‌های خام حفظ‌اند؛ برای شروع بعدی PG از سرویس جدید استفاده کنید و cluster قبلی را هم‌زمان روی ۵۴۳۲ اجرا نکنید. جزئیات خام/بازبینی‌شده در evidence خصوصی کمپین و خلاصهٔ پذیرش در #16/#23/#26 است.
+
+**گام بعد:** بازبینی بستهٔ مستندات این پذیرش؛ سپس fresh-install helper و ارتقای واقعی نسخه/schema، off-site recovery و HTTPS/هشدار/ارائه‌دهندهٔ بیرونی. reboot بیشتر یا تکرار شواهد موفق برای اصلاح گزارش لازم نیست. Production تأیید نشده و نقشهٔ LOCAL همان **۶ از ۶** است.
 
 ## ۳. کارهایی که فقط مالک می‌تواند انجام دهد یا تأیید کند
 
@@ -105,9 +111,9 @@ helper قبلی EndBoundary را حذف می‌کرد؛ اکنون آن را ح�
 | درگاه آزمایشی داخلی | بله | تست محلی | اجرا روی VPS |
 | پیامک OTP و سفارش (۴ پنل، `sms_outbox`) | بله | mock | قالب تأییدشده و ارسال آزمایشی واقعی |
 | رسانه (دیسک محلی / S3) | بله | دیسک: تست؛ S3: آپلود/خواندن/حذف روی Staging (2026-12-01) | جریان دیسک در lab ویندوز گزارش شده؛ پذیرش storage/recovery عملیاتی باقی است |
-| استقرار ویندوز (NSSM، Caddy، Scheduled Task، هویت‌ها، backup/restore) | بله | CI ویندوز؛ سرویس‌های خصوصی و اجرای چهار نقش task روی میزبان بررسی شدند؛ مانیتور و DB/media recovery و code rollback سازگار با توکن‌ها/سرویس‌های واقعی موفق بودند؛ `create-database.ps1` و reboot/سناریوهای باقی‌مانده هنوز پذیرش کامل ندارند | تمرین کامل روی VPS (GitHub #16/#23/#26/#27/#28) |
+| استقرار ویندوز (NSSM، Caddy، Scheduled Task، هویت‌ها، backup/restore) | بله | CI و سرویس/task واقعی، بازیابی خصوصی DB/media، rollback سازگار و یک clean reboot با worker/catch-up و بازیابی بعدی مانیتور بررسی شدند؛ fresh-create و ارتقای schema/مقصد نهایی هنوز جداست | پذیرش باقی‌ماندهٔ VPS (GitHub #16/#23/#26/#27/#28) |
 | Docker/لینوکس | بله | CI | تمرین روی سرور |
-| پایش، هشدار، health | بله | تسک واقعی مانیتور و heartbeat؛ هشدار محلی مصنوعی موفق | تحویل هشدار بیرونی، missed run و reboot |
+| پایش، هشدار، health | بله | heartbeat و هشدار محلی؛ cold-start alert، اجرای بعدی موفق مانیتور و کنترل missed run در یک reboot خصوصی تأیید شدند | تحویل هشدار بیرونی و پذیرش مقصد نهایی |
 
 «در کد» یعنی پیاده‌سازی شده، نه اینکه روی سرور واقعی یا با ارائه‌دهندهٔ واقعی تأیید شده باشد.
 
@@ -136,9 +142,9 @@ helper قبلی EndBoundary را حذف می‌کرد؛ اکنون آن را ح�
 | # | بخش | مشکل | وضعیت | قبلی | GitHub |
 | --- | --- | --- | --- | --- | --- |
 | T41 | استقرار | ساخت تازهٔ DB ویندوز و حفاظت operator در PR #113 ادغام و بومی CI تأیید شد؛ اجرای helper روی مقصد تازهٔ lab مالک و پذیرش عملیاتی میزبان هنوز جداست | 🟡 | — | [#16](https://github.com/shahoo-workspace/shahoo/issues/16) |
-| T13 | استقرار | عملیات ویندوز: حساب کم‌دسترسی و ACL، زمان‌بندی و heartbeat worker، ارتقا و بازگشت، restore امن (✔ restore ویندوز دیگر UPDATE/DELETE روی `audit_logs` نمی‌دهد و یادآوری post-restore چاپ می‌کند؛ اجرای migration/restore fixture روی lab گزارش شده؛ هویت‌ها، provider-key projection و service/task/reboot واقعی هنوز تأیید نشده‌اند) | 🟡 | 43، 47 | [#23](https://github.com/shahoo-workspace/shahoo/issues/23)، [#26](https://github.com/shahoo-workspace/shahoo/issues/26)، [#27](https://github.com/shahoo-workspace/shahoo/issues/27)، [#28](https://github.com/shahoo-workspace/shahoo/issues/28) |
+| T13 | استقرار | هویت/ACL، service/task، heartbeat، DB/media recovery، rollback سازگار و یک reboot/catch-up خصوصی بررسی شدند؛ provider-key projection تازه، ارتقای واقعی schema و پذیرش مقصد نهایی باقی‌اند | 🟡 | 43، 47 | [#23](https://github.com/shahoo-workspace/shahoo/issues/23)، [#26](https://github.com/shahoo-workspace/shahoo/issues/26)، [#27](https://github.com/shahoo-workspace/shahoo/issues/27)، [#28](https://github.com/shahoo-workspace/shahoo/issues/28) |
 | T14 | عملیات | ✔ اسکریپت نسخهٔ رمزنگاری‌شدهٔ خارج از سرور (age + rclone) برای لینوکس (تست‌شده) و ویندوز (اجرانشده) و هشدار monitor؛ باقی‌مانده: ساخت کلید و فضای ذخیره‌سازی توسط مالک (runbook بخش ۷.۱) و یک تمرین بازیابی | 🟡 + مالک | 33 |  |
-| T15 | استقرار | lab خصوصی DB/UI/restore fixture گزارش شده؛ چرخهٔ واقعی service/task، recovery و reboot باقی است | 🟡 پذیرش عملیاتی | — | [#16](https://github.com/shahoo-workspace/shahoo/issues/16) |
+| T15 | استقرار | پذیرش خصوصی DB/UI، service/task، recovery، reboot و catch-up ثبت شد؛ fresh-install، upgrade/schema و گیت‌های بیرونی برای مقصد نهایی باقی‌اند | 🟡 پذیرش عملیاتی | — | [#16](https://github.com/shahoo-workspace/shahoo/issues/16) |
 
 ### 🟡 متوسط
 
