@@ -2,7 +2,7 @@
 
 Procedures for logical PostgreSQL backups, media archives, restore, post-restore checks and restore drills on Docker/Linux and native Windows. Installation: [Windows](WINDOWS_SERVER_DEPLOYMENT.md), [Docker/Linux](VPS_DEPLOYMENT.md); role model and migrations: [SELF_HOSTING_ARCHITECTURE.md](SELF_HOSTING_ARCHITECTURE.md).
 
-**Status:** the scripts below exist and the Windows controlled restore and Linux bootstrap/restore paths are exercised on disposable PostgreSQL 16 in CI. **No restore has been performed on the owner's VPS**, and encryption, off-site copies and PITR are not configured. RPO 15 minutes / RTO 4 hours and a 3-2-1 policy are targets, not guarantees. Never test any procedure against Production.
+**Status:** disposable PostgreSQL 16 CI covers the Windows controlled restore and Linux bootstrap/restore paths. The owner's private Server 2025 synthetic DB/media recovery also passed with real service/task boundaries, protective snapshot, scratch validation, atomic swap and retained originals ([PR #119](https://github.com/shahoo-workspace/shahoo/pull/119), [Issue #16 evidence](https://github.com/shahoo-workspace/shahoo/issues/16#issuecomment-7678997325)). This is recorded host evidence, not a new execution by the reconciliation agent or a Production-data restore. Actual encrypted off-site recovery and PITR remain unverified/unavailable respectively. RPO 15 minutes / RTO 4 hours and a 3-2-1 policy are targets, not guarantees. Never test any procedure against Production.
 
 ## 1. Capabilities and gaps
 
@@ -10,8 +10,8 @@ Procedures for logical PostgreSQL backups, media archives, restore, post-restore
 | --- | --- | --- |
 | Logical DB backup (custom format, validated with `pg_restore --list`, atomic rename, retention) | `scripts/linux/backup-db.sh`, `scripts/windows/backup-db.ps1` | available |
 | Media archive (local storage only) | `scripts/linux/backup-media.sh`, `scripts/windows/backup-media.ps1` | available; S3 media must be backed up at the bucket |
-| DB restore | Linux: destructive drop/recreate. Windows: snapshot → scratch → rename, original retained | available; not run on owner host |
-| Media restore | `restore-media.sh` / `restore-media.ps1` | available |
+| DB restore | Linux: destructive drop/recreate. Windows: snapshot → scratch → rename, original retained | Windows private owner-host synthetic drill accepted; Production/off-site recovery not established |
+| Media restore | `restore-media.sh` / `restore-media.ps1` | Windows private owner-host checkpoint bytes and retained prior tree verified; S3/off-site recovery separate |
 | Scheduling and freshness alerts | cron (Linux), `setup-server.ps1` tasks (Windows), monitor scripts | available; verify on host |
 | Encrypted off-site copy (age public key + rclone, size-verified, idempotent) | `scripts/linux/offsite-backup.sh`, `scripts/windows/offsite-backup.ps1` | available; Linux tested with a stub remote, Windows not yet run; needs the owner's storage account and key (section 7.1) |
 | WAL/PITR, roles/globals backup | — | **not implemented** |

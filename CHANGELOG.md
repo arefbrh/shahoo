@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-16 — Reconcile accepted Windows host work with Issue status
+
+- Reconcile merged private-host evidence against Issues #23, #26 and #28: limited identities/ACLs and reboot, bounded scheduled workers/catch-up, and protective scratch DB/media recovery satisfy their scoped criteria.
+- Correct stale backup/security guide claims that owner-host recovery and reboot have never run. Preserve #16/#27, fresh bootstrap/schema upgrade, off-site, public HTTPS and provider/Production gates; reuse recorded tests without another host or application run.
+
 ## 2026-12-14 — Real private fresh-database helper acceptance
 
 - Verify the unchanged shipping database-creation helper with real console confirmation/secure prompts on a separate SCRAM cluster; typed cancellation, fresh UTF8/operator ownership, authentication and collision non-mutation passed.
