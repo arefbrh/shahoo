@@ -156,6 +156,6 @@ IDs are [STATUS.md](STATUS.md) work-queue items; GH = GitHub Issue.
 | T14 | Backups stay on the same disk, unencrypted. |
 | GH #18 | OTP: no CAPTCHA by owner decision (2026-12-07); a random-number flood can still block new sign-ups for a day. Billing caps, live activation and alert delivery unverified. |
 | T16 (GH #35) | App side done: per-IP and per-network request budget for search, pages, server functions and media (`SHAHOO_RATE_LIMIT*`, 429 + `Retry-After`). Still open (owner): an upstream WAF/CDN or host network filter for volumetric DDoS and bots, a shared limit if more than one app process ever runs, and a Staging load test to measure capacity and tune `SHAHOO_RATE_LIMIT_SCALE`. |
-| T13, T15 (GH #23, #16, #28) | Host ACL acceptance, VPS reboot and restore drill, and IIS/ARR execution are pending. |
+| T13, T15 (GH #16, #27) | Private Server 2025 identity/ACL and DB/media recovery evidence is accepted through merged #117–#119; bounded worker/reboot/catch-up through #120–#121. Scoped #23/#26/#28 acceptance does not establish Production, public HTTPS/IIS/ARR, a distinct schema upgrade or off-site recovery; those gates remain separate in STATUS. |
 | T11 (GH #31) | Guest-hold policy is not activated; rotating IP and cart defeats the counters. |
 | T36 (GH #36) | License, notices and asset rights undecided (`private: true` is not a license). |
