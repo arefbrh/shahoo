@@ -2,7 +2,7 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
-## 2026-12-16 — Complete guest-hold acceptance and bound the remaining release path
+## 2026-12-19 — Complete guest-hold acceptance and bound the remaining release path
 
 - Close #31 after matching its last monitoring gate to the accepted real worker/reboot evidence in #26; 17 focused synthetic checkout/expiry/diagnostic tests passed on Node 22.24.0, with no application or policy change.
 - Resolve the newly reported Critical Vite development-server advisory under #32 by pinning 8.3.7; patch compatible semver/minimatch lock entries. Final lockfile audit reports zero findings; fresh static/build and isolated commerce/Oil Guide browser checks pass. No direct package or application behavior added.
