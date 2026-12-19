@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-16 — Complete guest-hold acceptance and bound the remaining release path
+
+- Close #31 after matching its last monitoring gate to the accepted real worker/reboot evidence in #26; 17 focused synthetic checkout/expiry/diagnostic tests passed on Node 22.24.0, with no application or policy change.
+- Record a three-step remaining path: inventory acceptance, one private fresh-install/version-upgrade campaign, then genuine external release gates. Preserve the 60-minute guest policy, scarcity trade-off, deferred Oil Guide design and licensing exclusion; avoid repeated full suites.
+
 ## 2026-12-16 — Reconcile accepted Windows host work with Issue status
 
 - Reconcile merged private-host evidence against Issues #23, #26 and #28: limited identities/ACLs and reboot, bounded scheduled workers/catch-up, and protective scratch DB/media recovery satisfy their scoped criteria.
