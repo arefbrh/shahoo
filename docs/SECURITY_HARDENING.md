@@ -142,13 +142,15 @@ Resolution fails closed (bad config means no payment/SMS, never a fallback provi
 See [BACKUP_RESTORE_RUNBOOK.md](BACKUP_RESTORE_RUNBOOK.md).
 
 - `pg_dump` validated by `pg_restore --list`, plus media archives, with age rotation; on Windows under task accounts, DB backup with the runtime credential only.
-- **Not implemented:** encryption, off-site copies, WAL/PITR and roles/globals backup. RPO 15 min and RTO 4 h are targets only.
+- Encrypted off-site scripts exist, but actual off-site recovery is not configured/verified for release; WAL/PITR and roles/globals backup remain unimplemented. RPO 15 min and RTO 4 h are targets only.
 - Restore never deletes `audit_logs` rows (it uses a new or scratch database). Never add `TRUNCATE`, `DELETE` or `--data-only` into a populated `audit_logs`.
 - After any restore check `has_table_privilege('<runtime>','public.audit_logs','UPDATE')` is false (both restore paths revoke it), and verify the `audit_logs_*` triggers and `0024` CHECKs.
 
 ## 10. Open security gaps
 
 IDs are [STATUS.md](STATUS.md) work-queue items; GH = GitHub Issue.
+
+Dependency checkpoint (#32): the Critical [Vite development-server advisory](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) affected locked 8.3.4. Pin the verified fixed 8.3.7 and retain compatible lockfile patches for semver/minimatch. The final official lockfile audit reported zero findings at scan time, with build/static and isolated browser compatibility checks passing. This is not a permanent vulnerability-free guarantee or evidence of Production compromise; external operational-alert acceptance remains open. Production's NSSM standalone entry and the private browser harnesses are separate from the network-facing development launcher.
 
 | Ref | Gap |
 | --- | --- |
@@ -157,5 +159,5 @@ IDs are [STATUS.md](STATUS.md) work-queue items; GH = GitHub Issue.
 | GH #18 | OTP: no CAPTCHA by owner decision (2026-12-07); a random-number flood can still block new sign-ups for a day. Billing caps, live activation and alert delivery unverified. |
 | T16 (GH #35) | App side done: per-IP and per-network request budget for search, pages, server functions and media (`SHAHOO_RATE_LIMIT*`, 429 + `Retry-After`). Still open (owner): an upstream WAF/CDN or host network filter for volumetric DDoS and bots, a shared limit if more than one app process ever runs, and a Staging load test to measure capacity and tune `SHAHOO_RATE_LIMIT_SCALE`. |
 | T13, T15 (GH #16, #27) | Private Server 2025 identity/ACL and DB/media recovery evidence is accepted through merged #117–#119; bounded worker/reboot/catch-up through #120–#121. Scoped #23/#26/#28 acceptance does not establish Production, public HTTPS/IIS/ARR, a distinct schema upgrade or off-site recovery; those gates remain separate in STATUS. |
-| T11 (GH #31) | Guest-hold policy is not activated; rotating IP and cart defeats the counters. |
+| T11 (GH #31) | D-013 keeps guest checkout enabled with a 60-minute hold (authenticated: 24 hours). Quota/deadline/exact-once release tests and actual target worker/heartbeat acceptance are complete; #31 is closed. Rotating both IP and cart can still temporarily exhaust scarce stock without overselling; this accepted trade-off is not comprehensive bot protection (#35). |
 | T36 (GH #36) | License, notices and asset rights undecided (`private: true` is not a license). |
