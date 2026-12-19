@@ -142,13 +142,15 @@ Resolution fails closed (bad config means no payment/SMS, never a fallback provi
 See [BACKUP_RESTORE_RUNBOOK.md](BACKUP_RESTORE_RUNBOOK.md).
 
 - `pg_dump` validated by `pg_restore --list`, plus media archives, with age rotation; on Windows under task accounts, DB backup with the runtime credential only.
-- **Not implemented:** encryption, off-site copies, WAL/PITR and roles/globals backup. RPO 15 min and RTO 4 h are targets only.
+- Encrypted off-site scripts exist, but actual off-site recovery is not configured/verified for release; WAL/PITR and roles/globals backup remain unimplemented. RPO 15 min and RTO 4 h are targets only.
 - Restore never deletes `audit_logs` rows (it uses a new or scratch database). Never add `TRUNCATE`, `DELETE` or `--data-only` into a populated `audit_logs`.
 - After any restore check `has_table_privilege('<runtime>','public.audit_logs','UPDATE')` is false (both restore paths revoke it), and verify the `audit_logs_*` triggers and `0024` CHECKs.
 
 ## 10. Open security gaps
 
 IDs are [STATUS.md](STATUS.md) work-queue items; GH = GitHub Issue.
+
+Dependency checkpoint (#32): the Critical [Vite development-server advisory](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) affected locked 8.3.4. Pin the verified fixed 8.3.7 and retain compatible lockfile patches for semver/minimatch. The final official lockfile audit reported zero findings at scan time, with build/static and isolated browser compatibility checks passing. This is not a permanent vulnerability-free guarantee or evidence of Production compromise; external operational-alert acceptance remains open. Production's NSSM standalone entry and the private browser harnesses are separate from the network-facing development launcher.
 
 | Ref | Gap |
 | --- | --- |
