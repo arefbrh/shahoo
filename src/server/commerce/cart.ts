@@ -47,23 +47,30 @@ type CartQuery = Pick<AppDatabase, "select" | "insert" | "update" | "delete">;
 export async function claimGuestCart(db: AppDatabase, customerId: string): Promise<void> {
   const token = readCartToken();
   if (!token) return;
+  const guestTokenHash = hashSessionToken(token);
   const [guest] = await db
     .select()
     .from(carts)
-    .where(eq(carts.guestTokenHash, hashSessionToken(token)))
+    .where(and(eq(carts.guestTokenHash, guestTokenHash), isNull(carts.customerId)))
     .limit(1);
-  if (!guest || (guest.customerId && guest.customerId !== customerId)) {
+  if (!guest) {
     clearCartToken();
     return;
   }
   const [owned] = await db.select().from(carts).where(eq(carts.customerId, customerId)).limit(1);
   if (owned && owned.id !== guest.id) {
-    await mergeCartInto(db, owned.id, guest.id);
+    await mergeCartInto(db, owned.id, guest.id, { customerId, guestTokenHash });
   } else if (!owned) {
     await db
       .update(carts)
       .set({ customerId, guestTokenHash: null, updatedAt: new Date() })
-      .where(eq(carts.id, guest.id));
+      .where(
+        and(
+          eq(carts.id, guest.id),
+          isNull(carts.customerId),
+          eq(carts.guestTokenHash, guestTokenHash),
+        ),
+      );
   }
   clearCartToken();
 }
@@ -302,18 +309,26 @@ export async function mergeCartInto(
   db: AppDatabase,
   targetId: string,
   sourceId: string,
+  expected: { customerId: string; guestTokenHash: string },
 ): Promise<{ merged: boolean }> {
   if (targetId === sourceId) return { merged: false };
   return db.transaction(async (tx) => {
     const first = targetId < sourceId ? targetId : sourceId;
     const second = targetId < sourceId ? sourceId : targetId;
     const locked = await tx
-      .select({ id: carts.id })
+      .select({ id: carts.id, customerId: carts.customerId, guestTokenHash: carts.guestTokenHash })
       .from(carts)
       .where(inArray(carts.id, [first, second]))
       .orderBy(asc(carts.id))
       .for("update");
-    if (!locked.some((row) => row.id === sourceId) || !locked.some((row) => row.id === targetId))
+    // A competing login may have claimed the source since the cookie lookup.
+    const source = locked.find((row) => row.id === sourceId);
+    const target = locked.find((row) => row.id === targetId);
+    if (
+      source?.customerId !== null ||
+      source.guestTokenHash !== expected.guestTokenHash ||
+      target?.customerId !== expected.customerId
+    )
       return { merged: false };
     const sourceItems = await tx.select().from(cartItems).where(eq(cartItems.cartId, sourceId));
     for (const item of sourceItems) {

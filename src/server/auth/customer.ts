@@ -247,20 +247,42 @@ export async function verifyCustomerOtp(rawMobile: string, rawCode: string): Pro
     return { ok: false, message: "کد نادرست است یا منقضی شده." };
   }
 
-  const consumed = await db
-    .update(otpChallenges)
-    .set({ consumedAt: new Date() })
-    .where(
-      and(
-        eq(otpChallenges.mobile, mobile),
-        eq(otpChallenges.purpose, LOGIN_PURPOSE),
-        isNull(otpChallenges.consumedAt),
-      ),
-    )
-    .returning({ id: otpChallenges.id });
-  // Another request may have consumed the checked challenge after our attempt
-  // was reserved. Consuming some other challenge is not enough to log in.
-  if (!consumed.some((row) => row.id === challenge.id)) {
+  // Verification can overlap a resend or expiry. Lock the checked row first
+  // so even time spent waiting for a competing writer counts toward the TTL.
+  const consumed = await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({ id: otpChallenges.id })
+      .from(otpChallenges)
+      .where(and(eq(otpChallenges.id, challenge.id), isNull(otpChallenges.consumedAt)))
+      .for("update");
+    if (!current) return false;
+    const [claimed] = await tx
+      .update(otpChallenges)
+      .set({ consumedAt: sql`clock_timestamp()` })
+      .where(
+        and(
+          eq(otpChallenges.id, current.id),
+          isNull(otpChallenges.consumedAt),
+          sql`${otpChallenges.expiresAt} > clock_timestamp()`,
+        ),
+      )
+      .returning({ id: otpChallenges.id });
+    if (!claimed) return false;
+    // Keep older codes invalid without consuming a replacement.
+    await tx
+      .update(otpChallenges)
+      .set({ consumedAt: sql`clock_timestamp()` })
+      .where(
+        and(
+          eq(otpChallenges.mobile, mobile),
+          eq(otpChallenges.purpose, LOGIN_PURPOSE),
+          isNull(otpChallenges.consumedAt),
+          lt(otpChallenges.createdAt, challenge.createdAt),
+        ),
+      );
+    return true;
+  });
+  if (!consumed) {
     return { ok: false, message: "کد نادرست است یا منقضی شده." };
   }
 

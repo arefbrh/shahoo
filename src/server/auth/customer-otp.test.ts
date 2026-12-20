@@ -185,6 +185,55 @@ test("a different consumed row is not evidence that the checked OTP was consumed
   );
 });
 
+test("redemption preserves a replacement issued during verification", async () => {
+  const mobile = "09120000851";
+  await customer("otp-replacement", mobile);
+  await challenge("otp-original", mobile, "123455", new Date(Date.now() - OTP_RESEND_MS - 1000));
+  const restore = interceptAttempts(async () => {
+    await db
+      .update(otpChallenges)
+      .set({ consumedAt: new Date() })
+      .where(eq(otpChallenges.id, "otp-original"));
+    await challenge("otp-replacement", mobile, "234566", new Date());
+  });
+  try {
+    const stale = await redeem(mobile, "123455");
+    assert.equal(stale.result.ok, false);
+    assert.equal(stale.cookie, null);
+  } finally {
+    restore();
+  }
+  assert.equal((await redeem(mobile, "234566")).result.ok, true);
+});
+
+test("redemption refuses a challenge that expired during verification", async () => {
+  const mobile = "09120000852";
+  await customer("otp-expiring", mobile);
+  await challenge("otp-expiring", mobile, "123455", new Date());
+  const restore = interceptAttempts(async () => {
+    await db
+      .update(otpChallenges)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(otpChallenges.id, "otp-expiring"));
+  });
+  try {
+    const expired = await redeem(mobile, "123455");
+    assert.equal(expired.result.ok, false);
+    assert.equal(expired.cookie, null);
+    assert.equal(
+      (
+        await db
+          .select()
+          .from(customerSessions)
+          .where(eq(customerSessions.customerId, "otp-expiring"))
+      ).length,
+      0,
+    );
+  } finally {
+    restore();
+  }
+});
+
 test("issuing a new OTP atomically invalidates the previous challenge", async () => {
   const mobile = "09120000115";
   await customer("otp-latest-customer", mobile);

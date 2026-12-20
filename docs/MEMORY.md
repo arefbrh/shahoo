@@ -129,3 +129,5 @@ Superseded: D-005/D-006 (routine choices about this file's old format), replaced
 | W-059 · 2026-12-19 | O-OWNER → A-ORIGIN-73 | Requested a short roadmap; closed #31 using accepted monitoring plus 17 focused hold tests. A new Critical Vite advisory during publication required a scoped #32 dependency patch: fixed Vite 8.3.7, compatible semver/minimatch, zero final audit findings and fresh static/build/browser passes. Retained the private-install/upgrade and external gates, D-013/D-015 and prior evidence; no application-logic/policy or host changes. | #31/#32; STATUS §2.4 |
 
 | W-060 · 2026-12-20 | O-OWNER → A-ORIGIN-73 | Local release review only, excluding VPS and provider Sandbox. Reproduced and fixed callback coercion and unverified retry-reference replacement, checked OTP and traffic limits, and retained external acceptance gates. | #21; STATUS §2.4 |
+
+| W-061 · 2026-12-20 | O-OWNER → A-ORIGIN-73 | Continued the local review after #125. Reproduced and fixed stale and expired OTP redemption and guest cart ownership changes during login. Retained the full-suite cadence and external gates. | #30; T39; STATUS §2.4 |
