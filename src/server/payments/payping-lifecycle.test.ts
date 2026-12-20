@@ -163,6 +163,27 @@ test("status=0 records an unverified failure report without terminal failure", a
   );
 });
 
+test("unverified replays cannot replace the original retry reference", async () => {
+  const f = await attempt("redirect_pending", "replay-ref");
+  const old = globalThis.fetch;
+  globalThis.fetch = async () => new Response(null, { status: 502 });
+  try {
+    for (const paymentRefId of [77, 78]) {
+      const result = await handlePayPingCallback(callback({ ...f, paymentRefId }));
+      assert.equal(result.status, 202);
+    }
+    const [row] = await db
+      .select()
+      .from(paymentAttempts)
+      .where(eq(paymentAttempts.id, f.attemptId));
+    assert.equal(row.state, "provider_outcome_unknown");
+    assert.equal(row.reconciliationRequired, true);
+    assert.equal(row.verificationPaymentRefId, 77);
+  } finally {
+    globalThis.fetch = old;
+  }
+});
+
 test("verification 5xx becomes a persisted unknown outcome and repeated callback remains recoverable", async () => {
   const fixture = await attempt("redirect_pending", "unknown");
   const old = globalThis.fetch;
@@ -1004,6 +1025,54 @@ test("registered callback POST over loopback HTTP negotiates safe return without
         assert.equal(row.state, "provider_outcome_unknown");
         assert.equal(row.verificationPaymentRefId, f.paymentRefId);
         assert.equal(row.reconciliationRequired, true);
+      },
+    );
+    await t.test(
+      "ambiguous callback fields never reach verification or change the attempt",
+      async () => {
+        const f = await fixture();
+        const beforeCalls = providerCalls;
+        const valid = {
+          clientRefId: f.clientRefId,
+          paymentCode: f.paymentCode,
+          status: 1,
+          amount: 100,
+          paymentRefId: f.paymentRefId,
+        };
+        for (const invalid of [
+          { status: true },
+          { status: null, errorCode: "cancelled" },
+          { status: "", errorCode: "cancelled" },
+          { amount: [100] },
+          { amount: "1e2" },
+          { paymentRefId: true },
+          { paymentRefId: "0x11" },
+          { data: { status: 0, errorCode: "cancelled" } },
+        ]) {
+          const response = await post(JSON.stringify({ ...valid, ...invalid }), "text/html", {
+            "content-type": "application/json",
+          });
+          assert.equal(response.status, 400);
+          assert.equal(response.headers.get("location"), null);
+        }
+        const duplicate = form(f);
+        duplicate.append("status", "0");
+        assert.equal((await post(duplicate)).status, 400);
+        assert.equal(providerCalls, beforeCalls);
+        const [row] = await db
+          .select()
+          .from(paymentAttempts)
+          .where(eq(paymentAttempts.id, f.attemptId));
+        assert.equal(row.state, "redirect_pending");
+        assert.equal(row.verificationPaymentRefId, null);
+        assert.equal(row.reconciliationRequired, false);
+        const decimal = {
+          ...valid,
+          status: "1",
+          amount: "100",
+          paymentRefId: String(f.paymentRefId),
+        };
+        assert.equal((await post(new URLSearchParams(decimal))).status, 303);
       },
     );
     await t.test(
