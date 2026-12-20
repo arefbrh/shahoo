@@ -27,14 +27,24 @@ import { PAYPING_CANCEL_REQUESTED } from "./payping-cancel.ts";
 
 const MAX_CALLBACK_BYTES = 32 * 1024;
 const SETTLEMENT_LEASE_MS = 5 * 60 * 1000;
+// Form fields are decimal strings. JSON booleans, null and arrays must never
+// acquire payment semantics through JavaScript's Number coercion.
+const callbackInteger = z
+  .union([
+    z.number(),
+    z
+      .string()
+      .regex(/^[0-9]+$/)
+      .transform(Number),
+  ])
+  .pipe(z.int());
 const callbackSchema = z.object({
-  status: z.coerce.number().int().optional(),
+  status: callbackInteger.optional(),
   errorCode: z.string().trim().max(100).optional(),
   clientRefId: z.string().trim().min(1).max(100).optional(),
   paymentCode: z.string().trim().min(1).max(100).optional(),
-  paymentRefId: z.coerce.number().int().positive().optional(),
-  amount: z.coerce.number().int().positive().optional(),
-  data: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
+  paymentRefId: callbackInteger.pipe(z.number().positive()).optional(),
+  amount: callbackInteger.pipe(z.number().positive()).optional(),
 });
 
 const localSettlementProvider: PaymentProvider = {
@@ -334,8 +344,13 @@ async function parseCallback(request: Request): Promise<Record<string, unknown> 
     offset += chunk.byteLength;
   }
   const text = new TextDecoder().decode(body);
-  if (contentType === "application/x-www-form-urlencoded")
-    return Object.fromEntries(new URLSearchParams(text).entries());
+  if (contentType === "application/x-www-form-urlencoded") {
+    const fields = new URLSearchParams(text);
+    for (const key of [...Object.keys(callbackSchema.shape), "data"]) {
+      if (fields.getAll(key).length > 1) return {};
+    }
+    return Object.fromEntries(fields);
+  }
   try {
     const value = JSON.parse(text);
     return value && typeof value === "object" && !Array.isArray(value)
@@ -460,33 +475,33 @@ function acceptsCallbackHtml(request: Request) {
 export async function handlePayPingCallback(request: Request) {
   if (request.method !== "POST")
     return callbackJson({ ok: false }, { status: 405, headers: { allow: "POST" } });
-  let input = await parseCallback(request);
+  const input = await parseCallback(request);
   if (!input) return callbackJson({ ok: false, message: "callback_rejected" }, { status: 415 });
-  if (typeof input.data === "string") {
+  let nested = input.data;
+  if (typeof nested === "string") {
     try {
-      const nested = JSON.parse(input.data);
-      if (!nested || typeof nested !== "object" || Array.isArray(nested))
-        return callbackJson({ ok: false }, { status: 400 });
-      input = { ...input, ...(nested as Record<string, unknown>) };
+      nested = JSON.parse(nested);
     } catch {
       return callbackJson({ ok: false }, { status: 400 });
     }
-  } else if (input.data && typeof input.data === "object" && !Array.isArray(input.data)) {
-    input = { ...input, ...(input.data as Record<string, unknown>) };
   }
-  const parsed = callbackSchema.safeParse(input);
-  if (
-    !parsed.success ||
-    parsed.data.status === undefined ||
-    !parsed.data.clientRefId ||
-    !parsed.data.paymentCode
-  ) {
+  // Validate both layers before combining them. A nested field cannot
+  // silently override a different status, amount or identifier on the envelope.
+  const outer = callbackSchema.safeParse(input);
+  const inner = callbackSchema.safeParse(nested === undefined ? {} : nested);
+  if (!outer.success || !inner.success) return callbackJson({ ok: false }, { status: 400 });
+  for (const key of Object.keys(outer.data) as (keyof typeof outer.data)[]) {
+    if (inner.data[key] !== undefined && inner.data[key] !== outer.data[key])
+      return callbackJson({ ok: false }, { status: 400 });
+  }
+  const fields = { ...outer.data, ...inner.data };
+  if (fields.status === undefined || !fields.clientRefId || !fields.paymentCode) {
     return callbackJson({ ok: false, message: "callback_rejected" }, { status: 400 });
   }
   if (
-    (parsed.data.status === 0 && !parsed.data.errorCode) ||
-    (parsed.data.status === 1 && (!parsed.data.paymentRefId || parsed.data.amount === undefined)) ||
-    ![0, 1].includes(parsed.data.status)
+    (fields.status === 0 && !fields.errorCode) ||
+    (fields.status === 1 && (!fields.paymentRefId || fields.amount === undefined)) ||
+    ![0, 1].includes(fields.status)
   ) {
     return callbackJson({ ok: false, message: "callback_rejected" }, { status: 400 });
   }
@@ -496,8 +511,8 @@ export async function handlePayPingCallback(request: Request) {
     .from(paymentAttempts)
     .where(
       and(
-        eq(paymentAttempts.idempotencyKey, parsed.data.clientRefId),
-        eq(paymentAttempts.providerPaymentCode, parsed.data.paymentCode),
+        eq(paymentAttempts.idempotencyKey, fields.clientRefId),
+        eq(paymentAttempts.providerPaymentCode, fields.paymentCode),
       ),
     )
     .limit(1);
@@ -505,7 +520,7 @@ export async function handlePayPingCallback(request: Request) {
     !attempt ||
     attempt.provider !== "payping" ||
     attempt.amountIrr % 10 !== 0 ||
-    (parsed.data.amount !== undefined && attempt.providerAmountToman !== parsed.data.amount)
+    (fields.amount !== undefined && attempt.providerAmountToman !== fields.amount)
   )
     return callbackJson({ ok: false, message: "callback_mismatch" }, { status: 400 });
   const respond = async (body: Record<string, unknown>, init: ResponseInit = {}) => {
@@ -533,17 +548,17 @@ export async function handlePayPingCallback(request: Request) {
     return respond({ ok: false, reconciliationRequired: true }, { status: 202 });
   if (attempt.state === "settled") return respond({ ok: true, already: true });
   if (["failed", "cancelled", "expired"].includes(attempt.state)) {
-    if (parsed.data.status === 1 && parsed.data.paymentRefId)
-      await recordLateTerminalCallback(db, attempt.id, parsed.data.paymentRefId);
+    if (fields.status === 1 && fields.paymentRefId)
+      await recordLateTerminalCallback(db, attempt.id, fields.paymentRefId);
     return respond({ ok: false, reconciliationRequired: true }, { status: 202 });
   }
-  if (parsed.data.status === 1 && parsed.data.paymentRefId) {
+  if (fields.status === 1 && fields.paymentRefId) {
     // Persist the bound verification reference before network work. Cancellation
     // must not claim an attempt whose verification is already in flight.
     const [observed] = await db
       .update(paymentAttempts)
       .set({
-        verificationPaymentRefId: sql`coalesce(${paymentAttempts.verificationPaymentRefId}, ${parsed.data.paymentRefId})`,
+        verificationPaymentRefId: sql`coalesce(${paymentAttempts.verificationPaymentRefId}, ${fields.paymentRefId})`,
       })
       .where(
         and(
@@ -553,7 +568,7 @@ export async function handlePayPingCallback(request: Request) {
       )
       .returning({ state: paymentAttempts.state, error: paymentAttempts.settlementError });
     if (!observed) {
-      await recordLateTerminalCallback(db, attempt.id, parsed.data.paymentRefId);
+      await recordLateTerminalCallback(db, attempt.id, fields.paymentRefId);
       const [current] = await db
         .select({ state: paymentAttempts.state })
         .from(paymentAttempts)
@@ -567,10 +582,10 @@ export async function handlePayPingCallback(request: Request) {
       return respond({ ok: false, pending: true, reconciliationRequired: true }, { status: 202 });
   }
 
-  if (parsed.data.status === 0) {
-    if (!parsed.data.errorCode)
+  if (fields.status === 0) {
+    if (!fields.errorCode)
       return callbackJson({ ok: false, message: "callback_rejected" }, { status: 400 });
-    await recordUnverifiedCallbackFailure(db, attempt.id, parsed.data.errorCode);
+    await recordUnverifiedCallbackFailure(db, attempt.id, fields.errorCode);
     return respond(
       {
         ok: false,
@@ -581,7 +596,7 @@ export async function handlePayPingCallback(request: Request) {
       { status: 202 },
     );
   }
-  if (parsed.data.status !== 1 || !parsed.data.paymentRefId || parsed.data.amount === undefined) {
+  if (fields.status !== 1 || !fields.paymentRefId || fields.amount === undefined) {
     return respond({ ok: false, message: "callback_rejected" }, { status: 400 });
   }
   if (attempt.state === "provider_outcome_unknown" && !attempt.providerPaymentCode)
@@ -590,8 +605,8 @@ export async function handlePayPingCallback(request: Request) {
   try {
     verified = await verifyPayPingPayment(payPingConfig(), {
       amountIrr: attempt.amountIrr,
-      paymentCode: parsed.data.paymentCode,
-      paymentRefId: parsed.data.paymentRefId,
+      paymentCode: fields.paymentCode,
+      paymentRefId: fields.paymentRefId,
     });
     if (
       verified.clientRefId !== attempt.idempotencyKey ||
@@ -613,7 +628,7 @@ export async function handlePayPingCallback(request: Request) {
       .update(paymentAttempts)
       .set({
         state: "provider_outcome_unknown",
-        verificationPaymentRefId: parsed.data.paymentRefId,
+        // The atomic coalesce above already preserved the first retry reference.
         reconciliationRequired: true,
         settlementError: "payping_verification_outcome_unknown",
         updatedAt: new Date(),

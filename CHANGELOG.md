@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-20 — Preserve PayPing retry evidence (#21)
+
+- Reject ambiguous numeric inputs, repeated callback form fields and conflicting envelope/data fields before verification or browser redirect.
+- Preserve the first retry reference across inconclusive callbacks. Verified provider results still require matching payment identifiers and amount.
+
 ## 2026-12-19 — Complete guest-hold acceptance and bound the remaining release path
 
 - Close #31 after matching its last monitoring gate to the accepted real worker/reboot evidence in #26; 17 focused synthetic checkout/expiry/diagnostic tests passed on Node 22.24.0, with no application or policy change.
