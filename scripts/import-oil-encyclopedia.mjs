@@ -473,6 +473,9 @@ export function buildImportDdl(source) {
 }
 
 export function normalizeTableRows(tableName, rows) {
+  // v3.2 serializes an absent optional claim application as an empty string.
+  if (tableName === "claims")
+    return rows.map((row) => (row.app_id === "" ? { ...row, app_id: null } : row));
   if (tableName !== "table_decisions") return rows;
   return rows.map((row) => {
     const normalized = { ...row };
@@ -531,7 +534,7 @@ export function sortTablesByDependencies(tableNames, foreignKeys) {
 
 async function getForeignKeyDependencies(client) {
   const result = await client.query(
-    'SELECT parent.relname AS "parentTable", child.relname AS "childTable" ' +
+    'SELECT parent.relname AS "parentTable", child.relname AS "childTable", constraint_row.conname AS "constraintName" ' +
       "FROM pg_constraint constraint_row " +
       "JOIN pg_class child ON child.oid = constraint_row.conrelid " +
       "JOIN pg_namespace child_schema ON child_schema.oid = child.relnamespace " +
@@ -869,7 +872,19 @@ export async function importOilEncyclopediaTables(client, { ddl, dataDir, files 
   }
   const tableNames = [...fileByTable.keys()];
   const dependencies = await getForeignKeyDependencies(client);
-  const importOrder = sortTablesByDependencies(tableNames, dependencies);
+  // v3.2 has two immediate FKs. Insert the nullable side first, then restore
+  // its source IDs after the protocols exist, under the same transaction.
+  const delayed = dependencies.find(
+    (fk) =>
+      fk.constraintName === "fk_oar_protocol" &&
+      fk.parentTable === "usage_protocols" &&
+      fk.childTable === "oil_application_relations",
+  );
+  const importOrder = sortTablesByDependencies(
+    tableNames,
+    dependencies.filter((fk) => fk !== delayed),
+  );
+  const links = [];
   const imported = [];
   for (const tableName of importOrder) {
     const file = fileByTable.get(tableName);
@@ -877,9 +892,27 @@ export async function importOilEncyclopediaTables(client, { ddl, dataDir, files 
     if (!Array.isArray(rawRows)) throw new Error("Expected an array in " + file + ".");
     const rows = normalizeTableRows(tableName, rawRows);
     const metadata = await getTableMetadata(client, tableName);
-    await insertRows(client, tableName, rows, metadata);
+    let values = rows;
+    if (delayed && tableName === delayed.childTable) {
+      values = rows.map((row) => {
+        if (row.protocol_id == null) return row;
+        links.push({ relation_id: row.relation_id, protocol_id: row.protocol_id });
+        return { ...row, protocol_id: null };
+      });
+    }
+    await insertRows(client, tableName, values, metadata);
     imported.push({ tableName, rows, primaryKey: metadata.primaryKey[0] });
     console.log("[oil-import] " + tableName + ": " + rows.length);
+  }
+  if (links.length) {
+    const restored = await client.query(
+      `UPDATE oil_encyclopedia.oil_application_relations AS r SET protocol_id = src.protocol_id
+       FROM jsonb_to_recordset($1::jsonb) AS src(relation_id text, protocol_id text)
+       WHERE r.relation_id = src.relation_id AND r.protocol_id IS NULL`,
+      [JSON.stringify(links)],
+    );
+    if (restored.rowCount !== links.length)
+      throw new Error("Incomplete protocol link restoration.");
   }
   const recordSourceLinks = await populateRecordSources(client, imported);
   const guideTaxonomy = await seedGuideTaxonomy(client);

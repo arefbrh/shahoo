@@ -82,6 +82,9 @@ try {
     CREATE TABLE oils (oil_id text PRIMARY KEY, name_fa text, name_en text, scientific_name text,
       inci_name text, other_names text[], oil_kind text, texture text, source_ids text[]);
     CREATE TABLE applications (app_id text PRIMARY KEY, category text, name_fa text);
+    CREATE TABLE oil_application_relations (relation_id text PRIMARY KEY, protocol_id text);
+    CREATE TABLE usage_protocols (protocol_id text PRIMARY KEY, relation_id text REFERENCES oil_application_relations(relation_id));
+    ALTER TABLE oil_application_relations ADD CONSTRAINT fk_oar_protocol FOREIGN KEY(protocol_id) REFERENCES usage_protocols(protocol_id);
     CREATE TABLE problems (problem_id text PRIMARY KEY, name_fa text);
     CREATE TABLE sources (source_id text PRIMARY KEY);
     CREATE TABLE record_sources (table_name text, record_id text, source_id text REFERENCES sources(source_id),
@@ -105,6 +108,11 @@ try {
       source_ids: ["synthetic-source"],
     })),
     applications: [{ app_id: "HS-01", category: "ساقه مو", name_fa: "موضوع مصنوعی" }],
+    oil_application_relations: [
+      { relation_id: "r1", protocol_id: "p1" },
+      { relation_id: "r2", protocol_id: null },
+    ],
+    usage_protocols: [{ protocol_id: "p1", relation_id: "r1" }],
     problems: [{ problem_id: "PB-HS-01", name_fa: "موضوع مصنوعی" }],
     sources: [{ source_id: "synthetic-source" }],
     record_sources: [],
@@ -142,6 +150,19 @@ try {
       0,
     );
     await client.query("BEGIN");
+    const protocols = join(directory, "usage_protocols.json");
+    await writeFile(protocols, "[]");
+    await assert.rejects(
+      importOilEncyclopediaTables(client, {
+        ddl,
+        dataDir: directory,
+        files: Object.keys(data).map((name) => name + ".json"),
+      }),
+      { code: "23503" },
+    );
+    await client.query("ROLLBACK");
+    await writeFile(protocols, JSON.stringify(data.usage_protocols));
+    await client.query("BEGIN");
     const summary = await importOilEncyclopediaTables(client, {
       ddl,
       dataDir: directory,
@@ -150,6 +171,14 @@ try {
         .reverse(),
     });
     createdGroup = true;
+    assert.deepEqual(
+      (
+        await client.query(
+          "SELECT protocol_id FROM oil_encyclopedia.oil_application_relations ORDER BY relation_id",
+        )
+      ).rows,
+      [{ protocol_id: "p1" }, { protocol_id: null }],
+    );
     assert.equal(summary.recordSourceLinks, 41);
     assert.equal(summary.guideTaxonomy.pendingRecommendationReviews, 41);
     assert.equal(summary.guideTaxonomy.hiddenMappings, 5);
