@@ -131,3 +131,5 @@ Superseded: D-005/D-006 (routine choices about this file's old format), replaced
 | W-060 · 2026-12-20 | O-OWNER → A-ORIGIN-73 | Local release review only, excluding VPS and provider Sandbox. Reproduced and fixed callback coercion and unverified retry-reference replacement, checked OTP and traffic limits, and retained external acceptance gates. | #21; STATUS §2.4 |
 
 | W-061 · 2026-12-20 | O-OWNER → A-ORIGIN-73 | Continued the local review after #125. Reproduced and fixed stale and expired OTP redemption and guest cart ownership changes during login. Retained the full-suite cadence and external gates. | #30; T39; STATUS §2.4 |
+
+| W-062 · 2026-12-21 | O-OWNER → A-ORIGIN-73 | Merged #126 after eight CI jobs and both CodeQL analyses passed. Verified its new login/cart interleavings on disposable PostgreSQL 16 with independent connections, then passed the actual local commerce/admin browser campaign. Closed the four-step local review in STATUS; all 12 Issues retain external or explicitly deferred criteria. | #30; #126; STATUS §2.4 |
