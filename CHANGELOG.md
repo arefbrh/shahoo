@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-21 — Complete the bounded local release review
+
+- Merge #126 after CI and CodeQL success; verify OTP and cart lock behavior using independent PostgreSQL connections and repeat the commerce/admin browser campaign on its source tree.
+- Record four local review stages complete, with 12 Issues still awaiting external or explicitly deferred acceptance. Preserve prior full-suite evidence and focused-check cadence.
+
 ## 2026-12-20 — Keep customer login and guest cart transfer consistent (#30, T39)
 
 - Recheck OTP expiry after locking the challenge and preserve a replacement issued during verification.
