@@ -15,7 +15,7 @@ export type OilGuideCommerceStatus = {
 
 /**
  * Commerce is deliberately resolved after encyclopedia ranking. This lookup
- * cannot add, remove or reorder recommendation candidates.
+ * supplies public catalog eligibility and stock without altering relevance scores.
  */
 export async function readOilGuideCommerceAvailability(
   oilIds: string[],

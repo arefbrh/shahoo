@@ -105,7 +105,7 @@ try {
       source_ids: ["synthetic-source"],
     })),
     applications: [{ app_id: "HS-01", category: "ساقه مو", name_fa: "موضوع مصنوعی" }],
-    problems: [{ problem_id: "problem", name_fa: "موضوع مصنوعی" }],
+    problems: [{ problem_id: "PB-HS-01", name_fa: "موضوع مصنوعی" }],
     sources: [{ source_id: "synthetic-source" }],
     record_sources: [],
     warning_fixture: [],
@@ -113,7 +113,7 @@ try {
       map_id: `map-${i + 1}`,
       oil_id: `fixture-0${i + 1}`,
       app_id: "HS-01",
-      problem_id: "problem",
+      problem_id: "PB-HS-01",
       rank: i,
       evidence_level: "synthetic",
       approved: false,
@@ -259,6 +259,47 @@ try {
     `UPDATE oil_product_links SET mapping_status='approved',verified_by=$1,verified_at=now()`,
     [adminId],
   );
+  const detailed = { ...answers, concernIds: [], problemIds: ["PB-HS-01"], inspectTexture: true };
+  assert.equal((await recommendOilGuide(detailed, true)).state, "no_match");
+  await setup.query(
+    "CREATE OR REPLACE VIEW oil_encyclopedia.public_oil_profiles AS SELECT * FROM oil_encyclopedia.oils WHERE oil_id IN ('fixture-01','fixture-02')",
+  );
+  const partial = await recommendOilGuide(detailed, true);
+  assert.deepEqual(
+    partial.recommendations.map((x) => x.oilId),
+    ["fixture-01"],
+  );
+  assert.ok(partial.recommendations[0].reasons.some((reason) => reason.includes("خشکی ساقه مو")));
+  assert.equal(partial.followUp, undefined);
+  assert.equal(
+    (await recommendOilGuide({ ...detailed, problemIds: ["PB-HS-02"] }, true)).state,
+    "no_match",
+  );
+  assert.equal(
+    (await recommendOilGuide({ ...detailed, problemIds: ["PB-SC-09"] }, true)).state,
+    "invalid_answers",
+  );
+  await setup.query(`INSERT INTO products(id,category_id,slug,sku,name,status) VALUES ('second','fixture','second','second','نمونه دوم','published');
+    INSERT INTO product_variants(id,product_id,sku,label,price_irr,is_default) VALUES ('second','second','second','نمونه',10000,true);
+    INSERT INTO inventory(variant_id,on_hand) VALUES ('second',3);
+    INSERT INTO oil_product_links(product_id,oil_id,mapping_status,verified_by,verified_at) VALUES ('second','fixture-02','approved','fixture-reviewer',now());
+    UPDATE oil_encyclopedia.guide_recommendation_reviews SET texture=CASE WHEN oil_id='fixture-01' THEN 'rich' ELSE 'light' END;
+    UPDATE inventory SET reserved=3 WHERE variant_id='fixture';`);
+  const question = await recommendOilGuide(detailed, true);
+  assert.ok(question.followUp?.includes("light"));
+  const ordered = await recommendOilGuide({ ...detailed, inspectTexture: false }, true);
+  assert.deepEqual(
+    ordered.recommendations.map((x) => x.oilId),
+    ["fixture-01", "fixture-02"],
+  );
+  assert.equal(ordered.recommendations[0].alternative?.href, "/product/second");
+  assert.equal(
+    (await recommendOilGuide({ ...detailed, texture: "light" }, true)).recommendations[0].oilId,
+    "fixture-02",
+  );
+  await setup.query(
+    "UPDATE inventory SET reserved=0;UPDATE oil_encyclopedia.guide_recommendation_reviews SET texture=NULL",
+  );
   const available = await recommendOilGuide(answers);
   assert.deepEqual(signature(available), signature(ranked));
   assert.deepEqual(available.recommendations[0].commerce, {
@@ -277,6 +318,7 @@ try {
     productHref: null,
   });
   await setup.query("ALTER TABLE oil_product_links RENAME TO fixture_unavailable_links");
+  assert.equal((await recommendOilGuide(detailed, true)).state, "unavailable");
   const noCommerce = await recommendOilGuide(answers);
   assert.deepEqual(signature(noCommerce), signature(ranked));
   assert.ok(noCommerce.recommendations.every((x) => x.commerce.availability === "unavailable"));

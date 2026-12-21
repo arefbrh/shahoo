@@ -2,25 +2,18 @@
 
 **Purpose:** Preserve the Oil Guide product requirements, merged implementation, source-data constraints, verification evidence and next integration steps.\
 **Repository:** `shahoo-workspace/shahoo`  
-**Current implementation:** `main`; taxonomy and guided questionnaire/ranking are merged (verify live state before acting).\
 **Merged implementation PRs:** [#45 — taxonomy discovery](https://github.com/shahoo-workspace/shahoo/pull/45) · [#46 — guided recommendations](https://github.com/shahoo-workspace/shahoo/pull/46)\
 **Related Issue:** [#37 — Oil Encyclopedia integration](https://github.com/shahoo-workspace/shahoo/issues/37)  
 **Source database:** SHAHOO Oil Encyclopedia v3.2 (41 canonical oils)
 
-> **Current controlling direction — 2026-12-12:** Section 0 records the owner's latest product decision and supersedes contradictory candidate-pool/output requirements below. Existing code/tests still implement the earlier baseline; this documentation update does not redesign or enable the engine.
+## 0. Customer guide contract · 2026-12-21 · D-017
 
-## 0. Owner direction: shared knowledge, catalog recommendations, deferred design
+The owner resumed design under #37. This section controls where older sections differ.
 
-Decision maker: **O-OWNER**, recorded by **A-ORIGIN-73** on 2026-12-12; see MEMORY D-015 and Issue #37.
-
-- Keep the complete encyclopedia as a reusable knowledge source in our data, usable by multiple future consumers. Do not shrink the knowledge bank to the current catalog or copy independent, drifting knowledge blobs into each feature. Make access straightforward through the existing isolated, read-only boundary, preserving canonical IDs, source/provenance and safety/publication gates.
-- For the intended customer Oil Guide, progressively ask relevant questions and use structured encyclopedia relationships to select the next relevant path and narrow the match. One oil can relate to several contexts (for example hair roots, skin and topical use); relationships and safety qualifications must come from reviewed source data, not inferred names or newly invented benefits.
-- The owner's requested final output is **three distinct oils from SHAHOO's product catalog**, ordered by closeness to the customer's needs. This supersedes the older requirement to recommend all 41 oils independently of storefront mapping. The complete knowledge universe remains separate from the catalog output universe. Match catalog entries by explicit canonical product/oil mappings; do not silently infer them.
-- Stock/out-of-stock policy, handling fewer than three eligible catalog oils, score design, adaptive-question logic, question wording/order and final UI are **not finalized**. Do not invent extra results or weaken safety gates to force a count of three; resolve these design details in the later specification.
-- **Defer the substantial engine/data-model/questionnaire/UI work** until site infrastructure is ready and the project approaches its final pre-release audit. This is a recorded future scope, not an instruction to start that redesign, import/approve real data, switch feature flags or deploy now. Continue infrastructure and outstanding host acceptance first.
-- The owner describes the encyclopedia as broadly complete; this is owner-provided context, not independent verification of every property, source or medical claim. Later work must verify coverage and approvals before customer-facing recommendations or usage guidance.
-
-Current implementation remains the tested earlier all-canonical-oil ranker with separate optional commerce metadata. Its tests and publication/read-only gates stay intact until the deferred catalog-focused specification is implemented and verified. Completion of the earlier six-package local roadmap does not mean this newly clarified product design is implemented.
+- Keep the entire encyclopedia reusable and read-only. Link detailed needs through published problem, category, concern and oil relationships. Never infer benefits from names. Medical topics remain informational. Missing approvals, warnings or product mappings cannot be bypassed to fill cards.
+- Start with illustrated category cards. Allow multiple categories and needs without asking customers to prioritize. Use one prompt per step. Ask about texture only when a possible answer changes the leading catalog oils or their order. Let the customer skip it or edit answers.
+- Rank reviewed matches by need, category, area and texture (60/25/10/5, normalized over applicable factors). The public endpoint selects up to three distinct oils with approved links to public SHAHOO products. Keep sold-out matches in rank order. Prefer a spare in-stock match as a substitute, otherwise cross-reference an available primary. Show concise Persian reasons, warnings and optional detail. Never pad a short list.
+- The internal three-result research baseline remains for regression checks. Synthetic integration verifies the customer path separately. Real data coverage, scientific approval and live product links still need verification before activation.
 
 > **Reading boundary — 2026-12-03:** Sections 1–10 preserve the original requirements and pre-implementation handoff, including historical future-tense instructions. Section 11 records the merged guided implementation; section 12 records the dated reducer/import checkpoint; section 13 supersedes the closed-questionnaire requirement for taxonomy selection only. Do not treat the original redesign instructions or dated operational snapshot as evidence that the questionnaire remains unimplemented or that a live database was just verified.
 

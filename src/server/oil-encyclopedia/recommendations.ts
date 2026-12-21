@@ -1,7 +1,10 @@
+import { oilGuideTaxonomy } from "../../lib/oil-guide-taxonomy.mjs";
 import { withOilEncyclopediaRead, isOilEncyclopediaEnabled } from "./client.ts";
 import {
   buildRecommendationCandidatePool,
   rankOilRecommendations,
+  rankAllMatches,
+  catalogChoices,
 } from "./recommendation-engine.mjs";
 import {
   readOilGuideCommerceAvailability,
@@ -56,6 +59,8 @@ type RecommendationReadData = {
   totalCanonicalOils: number;
   eligibleOilCount: number;
   recommendations: RankedOilRecommendation[];
+  rankings?: EngineRanked[];
+  rankingAnswers?: OilGuideAnswers;
   areas: Array<{ slug: string; nameFa: string }>;
   categories: Array<{ id: string; areaSlug: string; nameFa: string }>;
   concerns: Array<{ id: string; categoryId: string; nameFa: string }>;
@@ -105,6 +110,8 @@ export type OilGuideAnswers = {
   categoryIds: string[];
   concernIds: string[];
   texture: string;
+  problemIds?: string[];
+  inspectTexture?: boolean;
 };
 
 export type OilGuideRecommendation = {
@@ -128,6 +135,7 @@ export type OilGuideRecommendation = {
   safetyDecision: "eligible" | "eligible_with_caution";
   safetyWarnings: string[];
   commerce: OilGuideCommerceStatus;
+  alternative?: { nameFa: string; href: string; safetyWarnings: string[]; reasons: string[] };
 };
 
 export type OilGuideRecommendationResult = {
@@ -136,6 +144,7 @@ export type OilGuideRecommendationResult = {
   totalCanonicalOils: number;
   eligibleOilCount: number;
   recommendations: OilGuideRecommendation[];
+  followUp?: string[];
 };
 
 const emptyQuestionnaire: OilGuideQuestionnaireData = {
@@ -296,6 +305,7 @@ const factorLabels: Record<string, string> = {
 
 export async function recommendOilGuide(
   answers: OilGuideAnswers,
+  catalogOnly = false,
 ): Promise<OilGuideRecommendationResult> {
   const fallback: OilGuideRecommendationResult = {
     status: isOilEncyclopediaEnabled() ? "unavailable" : "disabled",
@@ -337,13 +347,20 @@ export async function recommendOilGuide(
         (row) =>
           row.category_ids.some((id: string) => answers.categoryIds.includes(id)) &&
           (!answers.concernIds.length ||
+            (answers.problemIds?.length ?? 0) > 0 ||
             row.concern_ids.some((id: string) => answers.concernIds.includes(id))),
       )
       .map((row) => valueText(row.texture));
     const areaSet = new Set(areas.map((item) => item.slug));
     const categoryMap = new Map(categories.map((item) => [item.id, item]));
     const concernMap = new Map(concerns.map((item) => [item.id, item]));
+    const problems = answers.problemIds ?? [];
+    const selectedProblems = oilGuideTaxonomy.problems.filter(
+      (p) =>
+        problems.includes(p.id) && !p.medicalContext && answers.categoryIds.includes(p.categoryId),
+    );
     const valid =
+      selectedProblems.length === problems.length &&
       answers.areaSlugs.length > 0 &&
       answers.categoryIds.length > 0 &&
       answers.areaSlugs.every((slug) => areaSet.has(slug)) &&
@@ -378,7 +395,38 @@ export async function recommendOilGuide(
     const eligibleOilCount = candidates.filter(
       (item) => item.recommendationEligible === true,
     ).length;
-    const ranked = rankOilRecommendations(candidates, answers) as EngineRanked[];
+    // Only explicit published links can add a detailed need to an oil.
+    if (problems.length) {
+      const links = await client.query(
+        "SELECT DISTINCT oil_id, problem_id, category_id, concern_id FROM oil_encyclopedia.public_guide_oils WHERE problem_id = ANY($1::text[])",
+        [problems],
+      );
+      for (const problem of selectedProblems) {
+        const id = "need-" + problem.id;
+        concerns.push({ id, nameFa: problem.nameFa, categoryId: problem.categoryId });
+        for (const oil of candidates) {
+          if (
+            links.rows.some(
+              (row) =>
+                row.problem_id === problem.id &&
+                row.category_id === problem.categoryId &&
+                row.oil_id === oil.oilId &&
+                oil.concernIds.includes(row.concern_id) &&
+                concernMap.has(row.concern_id),
+            )
+          )
+            oil.concernIds.push(id);
+        }
+      }
+    }
+    const rankingAnswers = {
+      ...answers,
+      concernIds: [...answers.concernIds, ...problems.map((id) => "need-" + id)],
+    };
+    const ranked = (catalogOnly ? rankAllMatches : rankOilRecommendations)(
+      candidates,
+      rankingAnswers,
+    ) as EngineRanked[];
     const recommendations: RankedOilRecommendation[] = ranked.map((item) => ({
       oilId: item.oilId,
       nameFa: item.nameFa,
@@ -422,6 +470,8 @@ export async function recommendOilGuide(
       totalCanonicalOils,
       eligibleOilCount,
       recommendations,
+      rankings: ranked,
+      rankingAnswers,
       areas,
       categories,
       concerns,
@@ -437,6 +487,63 @@ export async function recommendOilGuide(
       eligibleOilCount: 0,
       recommendations: [],
     };
+  }
+  if (catalogOnly) {
+    const {
+      rankings = [],
+      rankingAnswers,
+      recommendations: rows,
+      totalCanonicalOils,
+      eligibleOilCount,
+    } = read.data;
+    const base = { status: "ready" as const, totalCanonicalOils, eligibleOilCount };
+    try {
+      const catalog = await readOilGuideCommerceAvailability(rows.map((x) => x.oilId));
+      const choices = catalogChoices(rankings, catalog);
+      if (!choices.length) return { ...base, state: "no_match", recommendations: [] };
+      if (answers.inspectTexture && rankingAnswers && !answers.texture) {
+        const options = [
+          ...new Set(
+            rankings
+              .filter((r) => catalog.get(r.oilId)?.productHref)
+              .map((r) => r.texture)
+              .filter((t): t is string => !!t),
+          ),
+        ];
+        const order = choices.map((c) => c.oilId).join(",");
+        if (
+          options.some(
+            (texture) =>
+              catalogChoices(rankAllMatches(rankings, { ...rankingAnswers, texture }), catalog)
+                .map((c) => c.oilId)
+                .join(",") !== order,
+          )
+        )
+          return { ...base, state: "results", recommendations: [], followUp: options };
+      }
+      const byId = new Map(rows.map((row) => [row.oilId, row]));
+      return {
+        ...base,
+        state: "results",
+        recommendations: choices.map(({ oilId, alternativeId }) => {
+          const alt = alternativeId && byId.get(alternativeId);
+          return {
+            ...byId.get(oilId)!,
+            commerce: catalog.get(oilId)!,
+            alternative: alt
+              ? {
+                  nameFa: alt.nameFa,
+                  href: catalog.get(alt.oilId)!.productHref!,
+                  safetyWarnings: alt.safetyWarnings,
+                  reasons: alt.reasons,
+                }
+              : undefined,
+          };
+        }),
+      };
+    } catch {
+      return fallback;
+    }
   }
   if (read.data.recommendations.length !== 3) {
     return {

@@ -21,6 +21,8 @@ const answersSchema = z
     areaSlugs: z.array(slugSchema).max(10),
     categoryIds: z.array(idSchema).max(20),
     concernIds: z.array(idSchema).max(50),
+    problemIds: z.array(idSchema).max(59).default([]),
+    inspectTexture: z.boolean().default(false),
     texture: z.string().max(80).default(""),
   })
   .refine((answers) => answers.areaSlugs.length > 0 && answers.categoryIds.length > 0, {
@@ -33,4 +35,4 @@ export const getOilGuideQuestionnaire = createServerFn({ method: "GET" }).handle
 
 export const submitOilGuideAnswers = createServerFn({ method: "POST" })
   .validator((input: unknown) => answersSchema.parse(input))
-  .handler(async ({ data }) => recommendOilGuide(data));
+  .handler(async ({ data }) => recommendOilGuide(data, true));
