@@ -29,17 +29,48 @@ function toggleValue(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
+const illustrations: Record<string, string> = {
+  "cat-hair-shaft": "M17 5C2 25 36 23 14 48 M25 4C8 24 45 26 23 49 M34 6C17 24 51 24 33 46",
+  "cat-hair-roots-scalp":
+    "M5 31Q15 26 19 35Q26 54 34 35Q38 25 51 31 M27 39Q27 14 14 6Q31 12 27 39 M38 20Q38 14 44 8Q55 23 44 23Q38 23 38 20",
+  "cat-skin":
+    "M19 48L20 39Q8 32 13 17Q18 3 35 9Q42 12 41 21L46 29L41 30Q42 42 32 40L33 48 M30 22Q34 25 37 22 M16 25Q25 23 27 10",
+  "cat-traditional-topical":
+    "M11 45Q17 28 39 15 M17 33Q5 10 46 7Q48 38 17 33 M22 26L23 18 M29 21L38 21 M8 47Q28 40 47 47",
+  "cat-massage":
+    "M5 40C5 32 48 30 50 40C51 49 5 50 5 40 M12 29C12 21 43 21 43 29C43 36 12 37 12 29 M19 18C18 12 33 7 37 13C42 21 20 24 19 18",
+};
+function CategoryArt({ id }: { id: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 84 56" className="mb-1 h-14 w-[84px]">
+      <ellipse cx="46" cy="29" rx="33" ry="21" fill="#e1eadc" transform="rotate(-16 46 29)" />
+      <circle cx="23" cy="20" r="13" fill="#edd3a0" />
+      <path
+        d={illustrations[id]}
+        transform="translate(14)"
+        stroke="currentColor"
+        fill="none"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function ChoiceButton({
   selected,
   title,
   subtitle,
   onClick,
   compact = false,
+  art,
 }: {
   selected: boolean;
   title: string;
   subtitle?: string | null;
   compact?: boolean;
+  art?: string;
   onClick: () => void;
 }) {
   return (
@@ -49,6 +80,7 @@ function ChoiceButton({
       onClick={onClick}
       className={[
         "flex w-full items-center justify-between gap-2 rounded-2xl border text-right transition-colors",
+        art ? "relative !items-start last:col-span-2 sm:last:col-span-1" : "",
         compact ? "min-h-11 px-3 py-2 text-sm" : "min-h-[72px] px-4 py-3",
         selected
           ? "border-gold bg-cream text-forest shadow-sm"
@@ -56,6 +88,7 @@ function ChoiceButton({
       ].join(" ")}
     >
       <span className="min-w-0">
+        {art && <CategoryArt id={art} />}
         <span className="block font-semibold">{title}</span>
         {subtitle ? (
           <span className="mt-1 block text-xs text-muted" dir="auto">
@@ -169,11 +202,11 @@ function RecommendationCard({
         ) : null}
 
         {recommendation.verifiedFacts.length ? (
-          <div className="rounded-2xl bg-paper p-4">
-            <p className="mb-2 flex items-center gap-2 text-xs font-bold text-forest">
+          <details className="rounded-2xl bg-paper p-4">
+            <summary className="cursor-pointer text-xs font-bold text-forest">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               اطلاعات تأییدشده دانشنامه
-            </p>
+            </summary>
             <ul className="space-y-1.5">
               {recommendation.verifiedFacts.map((fact) => (
                 <li key={fact} className="text-xs leading-6 text-muted">
@@ -181,7 +214,7 @@ function RecommendationCard({
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         ) : null}
 
         {recommendation.evidenceLevels.length ? (
@@ -242,10 +275,21 @@ function RecommendationCard({
             </a>
           ) : null}
         </div>
+        {recommendation.alternative && (
+          <aside className="rounded-2xl bg-cream p-3 text-sm leading-6">
+            <a className="font-bold text-forest underline" href={recommendation.alternative.href}>
+              جایگزین موجود · {recommendation.alternative.nameFa}
+            </a>
+            <p>{recommendation.alternative.reasons[0]}</p>
+            {recommendation.alternative.safetyWarnings.map((w) => (
+              <p key={w} className="text-amber-950">
+                {w}
+              </p>
+            ))}
+          </aside>
+        )}
         {recommendation.commerce.availability !== "available" ? (
-          <p className="text-[11px] leading-5 text-muted">
-            وضعیت فروش یا موجودی، در انتخاب و رتبه این روغن هیچ اثری نداشته است.
-          </p>
+          <p className="text-[11px] leading-5 text-muted">موجودی روی رتبهٔ این روغن اثر ندارد.</p>
         ) : null}
       </div>
     </article>
@@ -294,7 +338,7 @@ function ResultPanel({
   if (result.state === "insufficient_approved_data") {
     return (
       <div className="rounded-3xl border border-amber-300/70 bg-amber-50 p-6">
-        <h3 className="font-bold text-amber-950">هنوز سه پیشنهاد قابل اتکا وجود ندارد</h3>
+        <h3 className="font-bold text-amber-950">هنوز اطلاعات کافی برای پیشنهاد نداریم</h3>
         <p className="mt-2 text-sm leading-7 text-amber-950">
           از {result.totalCanonicalOils.toLocaleString("fa-IR")} روغن موجود در مجموعه کاندیداها،
           فعلاً {result.eligibleOilCount.toLocaleString("fa-IR")} روغن شرایط و مجوز نمایش در نتیجه
@@ -314,7 +358,9 @@ function ResultPanel({
   if (result.state === "no_match") {
     return (
       <div className="rounded-3xl border border-line bg-white p-6">
-        <h3 className="font-bold text-forest">برای این ترکیب انتخاب، سه تطابق معتبر پیدا نشد</h3>
+        <h3 className="font-bold text-forest">
+          برای این انتخاب‌ها روغن مناسبی در فروشگاه پیدا نکردیم
+        </h3>
         <p className="mt-2 text-sm leading-7 text-muted">
           انتخاب‌هایتان را مرور کنید یا یک موضوع دیگر را امتحان کنید.
         </p>
@@ -333,7 +379,9 @@ function ResultPanel({
     <div className="space-y-5">
       <div className="rounded-3xl bg-forest p-5 text-white md:p-6">
         <p className="text-xs font-bold text-gold">نتیجه راهنمای روغن شاهو</p>
-        <h2 className="mt-2 text-2xl font-bold">سه پیشنهاد بر اساس انتخاب‌های شما</h2>
+        <h2 className="mt-2 text-2xl font-bold">
+          {result.recommendations.length.toLocaleString("fa-IR")} پیشنهاد از روغن‌های شاهو
+        </h2>
         <p className="mt-2 text-sm leading-7 text-white/75">
           امتیاز از ۱۰۰ نشان می‌دهد هر روغن چقدر با انتخاب‌های شما هماهنگ است. این عدد اثر درمانی را
           اندازه نمی‌گیرد.
@@ -390,11 +438,8 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
   const [pending, setPending] = useState(false);
   const [reviewingTopics, setReviewingTopics] = useState(false);
   const [result, setResult] = useState<OilGuideRecommendationResult | null>(null);
-  const {
-    totalCanonicalOils,
-    eligibleOilCount,
-    textureOptions: reviewedTextures,
-  } = initialData.data;
+  const { totalCanonicalOils, eligibleOilCount } = initialData.data;
+  const [textureOptions, setTextureOptions] = useState<string[]>([]);
   const selection = useMemo(
     () => selectOilGuideTopics(selectedCategories, selectedConcerns, selectedProblems),
     [selectedCategories, selectedConcerns, selectedProblems],
@@ -405,22 +450,10 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
   // Public topic selection is independent of scientific approval. Ranking remains server-gated.
   const canRecommend =
     initialData.status === "ready" &&
-    eligibleOilCount >= 3 &&
-    selectedProblems.length === 0 &&
+    eligibleOilCount > 0 &&
+    !selection.problems.some((p) => p.medicalContext && selectedProblems.includes(p.id)) &&
     selectedCategories.every((id) => initialData.data.categories.some((c) => c.id === id)) &&
     selectedConcerns.every((id) => initialData.data.concerns.some((c) => c.id === id));
-  const textureOptions = [
-    ...new Set(
-      reviewedTextures
-        .filter(
-          (item) =>
-            item.categoryIds.some((id) => selectedCategories.includes(id)) &&
-            (!selectedConcerns.length ||
-              item.concernIds.some((id) => selectedConcerns.includes(id))),
-        )
-        .map((item) => item.texture),
-    ),
-  ];
   const steps: Step[] = [
     { key: "category", label: "نوع مراقبت" },
     { key: "concern", label: "نیاز و کاربرد" },
@@ -454,6 +487,7 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
     setSelectedCategories([]);
     setSelectedConcerns([]);
     setSelectedProblems([]);
+    setTextureOptions([]);
     setTexture("");
     setStepIndex(0);
     setResult(null);
@@ -463,6 +497,8 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
   function editAnswers() {
     setResult(null);
     setReviewingTopics(false);
+    setTextureOptions([]);
+    setTexture("");
     setStepIndex(0);
   }
   async function submit() {
@@ -474,16 +510,20 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
     setPending(true);
     setResult(null);
     try {
-      setResult(
-        await submitOilGuideAnswers({
-          data: {
-            areaSlugs: selectedAreas,
-            categoryIds: selectedCategories,
-            concernIds: selectedConcerns,
-            texture: textureOptions.includes(texture) ? texture : "",
-          },
-        }),
-      );
+      const response = await submitOilGuideAnswers({
+        data: {
+          areaSlugs: selectedAreas,
+          categoryIds: selectedCategories,
+          concernIds: selectedConcerns,
+          problemIds: selectedProblems,
+          inspectTexture: currentStep === "concern",
+          texture: textureOptions.includes(texture) ? texture : "",
+        },
+      });
+      if (response.followUp?.length) {
+        setTextureOptions(response.followUp);
+        setStepIndex(2);
+      } else setResult(response);
     } catch {
       setResult({
         status: "unavailable",
@@ -507,10 +547,22 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
       <section className="rounded-3xl bg-forest px-5 py-5 text-white md:px-8 md:py-7">
         <p className="text-xs font-bold text-gold">راهنمای انتخاب روغن شاهو</p>
         <h1 className="mt-2 text-2xl font-bold leading-tight md:text-3xl">
-          برای چه نوع مراقبتی دنبال روغن هستید؟
+          {result
+            ? "انتخاب‌های نزدیک به نیاز شما"
+            : reviewingTopics
+              ? "خلاصهٔ راهنمای شما"
+              : currentStep === "category"
+                ? "برای کجا روغن می‌خواهید؟"
+                : currentStep === "concern"
+                  ? "چه نیازی دارید؟"
+                  : "چه بافتی را بیشتر دوست دارید؟"}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-white/85">
-          دسته‌های موردنظرتان را انتخاب کنید؛ سپس نیازهای هر دسته را جداگانه ببینید.
+          {result
+            ? "دلیل هر پیشنهاد و نکات ایمنی آن را ببینید."
+            : currentStep === "texture" && !reviewingTopics
+              ? "انتخاب بافت می‌تواند ترتیب پیشنهادها را تغییر دهد."
+              : "هر چند مورد که می‌خواهید انتخاب کنید. می‌توانید برگردید و پاسخ‌ها را تغییر دهید."}
         </p>
       </section>
       <div
@@ -569,141 +621,150 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
                 {steps[stepIndex]?.label ?? steps[0].label}
               </h2>
               <span className="rounded-full bg-cream px-3 py-2 text-xs text-forest">
-                مرحله {(stepIndex + 1).toLocaleString("fa-IR")} از{" "}
-                {steps.length.toLocaleString("fa-IR")}
+                مرحله {(stepIndex + 1).toLocaleString("fa-IR")}
               </span>
             </div>
-            {currentStep === "category" ? (
-              <>
-                <p className="mt-3 text-sm leading-7 text-muted">
-                  انتخاب چند دسته ممکن است.{" "}
-                  {selectedCategories.length > 0
-                    ? `${selectedCategories.length.toLocaleString("fa-IR")} دسته انتخاب شده`
-                    : ""}
-                </p>
-                <div className="mt-4 grid grid-cols-2 gap-2" data-testid="oil-category-choices">
-                  {oilGuideTaxonomy.categories.map((category) => (
-                    <ChoiceButton
-                      compact
-                      key={category.id}
-                      selected={selectedCategories.includes(category.id)}
-                      title={category.nameFa}
-                      subtitle={`${oilGuideTaxonomy.problems.filter((p) => p.categoryId === category.id).length.toLocaleString("fa-IR")} موضوع`}
-                      onClick={() => toggleCategory(category.id)}
-                    />
-                  ))}
-                </div>
-              </>
-            ) : currentStep === "concern" ? (
-              <div className="mt-4 space-y-4" data-testid="oil-need-choices">
-                <p className="text-sm leading-7 text-muted">
-                  هر دسته را باز کنید و نیازهایتان را انتخاب کنید؛ انتخاب‌های دسته‌های دیگر حفظ
-                  می‌شوند.
-                </p>
-                <div
-                  role="group"
-                  aria-label="دسته‌های انتخاب‌شده"
-                  className="flex flex-wrap gap-2"
-                  data-testid="oil-category-switcher"
-                >
-                  {selection.categories.map((category) => {
-                    const count =
-                      selection.problems.filter(
-                        (p) => p.categoryId === category.id && selectedProblems.includes(p.id),
-                      ).length +
-                      selection.concerns.filter(
-                        (c) => c.categoryId === category.id && selectedConcerns.includes(c.id),
-                      ).length;
-                    return (
-                      <button
-                        key={category.id}
-                        type="button"
-                        aria-pressed={activeCategory?.id === category.id}
-                        aria-controls="oil-active-needs"
-                        onClick={() => setActiveCategoryId(category.id)}
-                        className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold ${activeCategory?.id === category.id ? "border-forest bg-forest text-white" : "border-line bg-paper text-forest"}`}
-                      >
-                        {category.nameFa}
-                        {count > 0 ? ` · ${count.toLocaleString("fa-IR")}` : ""}
-                      </button>
-                    );
-                  })}
-                </div>
-                {activeCategory ? (
-                  <section
-                    id="oil-active-needs"
-                    key={activeCategory.id}
-                    className="space-y-3"
-                    aria-label={activeCategory.nameFa}
+            <fieldset disabled={pending} className="min-w-0">
+              {currentStep === "category" ? (
+                <>
+                  <p className="mt-3 text-sm leading-7 text-muted">
+                    انتخاب چند دسته ممکن است.{" "}
+                    {selectedCategories.length > 0
+                      ? `${selectedCategories.length.toLocaleString("fa-IR")} دسته انتخاب شده`
+                      : ""}
+                  </p>
+                  <div
+                    className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"
+                    data-testid="oil-category-choices"
                   >
-                    <h3 className="text-sm font-bold text-forest">
-                      نیازهای {activeCategory.nameFa}
-                    </h3>
-                    <div className="grid grid-cols-2 gap-2">
-                      {selection.problems
-                        .filter((p) => p.categoryId === activeCategory.id)
-                        .map((problem) => (
-                          <ChoiceButton
-                            compact
-                            key={problem.id}
-                            selected={selectedProblems.includes(problem.id)}
-                            title={problem.nameFa}
-                            subtitle={problem.medicalContext ? "نیازمند ارزیابی متخصص" : null}
-                            onClick={() =>
-                              setSelectedProblems((current) => toggleValue(current, problem.id))
-                            }
-                          />
-                        ))}
-                    </div>
-                    <details className="rounded-xl bg-paper p-3">
-                      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-forest">
-                        کاربردهای کلی {activeCategory.nameFa}
-                      </summary>
-                      <div className="mt-2 grid grid-cols-2 gap-2">
-                        {selection.concerns
-                          .filter((c) => c.categoryId === activeCategory.id)
-                          .map((concern) => (
+                    {oilGuideTaxonomy.categories.map((category) => (
+                      <ChoiceButton
+                        compact
+                        key={category.id}
+                        art={category.id}
+                        selected={selectedCategories.includes(category.id)}
+                        title={category.nameFa}
+                        subtitle={`${oilGuideTaxonomy.problems.filter((p) => p.categoryId === category.id).length.toLocaleString("fa-IR")} موضوع`}
+                        onClick={() => toggleCategory(category.id)}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : currentStep === "concern" ? (
+                <div className="mt-4 space-y-4" data-testid="oil-need-choices">
+                  <p className="text-sm leading-7 text-muted">
+                    هر دسته را باز کنید و نیازهایتان را انتخاب کنید؛ انتخاب‌های دسته‌های دیگر حفظ
+                    می‌شوند.
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="دسته‌های انتخاب‌شده"
+                    className="flex flex-wrap gap-2"
+                    data-testid="oil-category-switcher"
+                  >
+                    {selection.categories.map((category) => {
+                      const count =
+                        selection.problems.filter(
+                          (p) => p.categoryId === category.id && selectedProblems.includes(p.id),
+                        ).length +
+                        selection.concerns.filter(
+                          (c) => c.categoryId === category.id && selectedConcerns.includes(c.id),
+                        ).length;
+                      return (
+                        <button
+                          key={category.id}
+                          type="button"
+                          aria-pressed={activeCategory?.id === category.id}
+                          aria-controls="oil-active-needs"
+                          onClick={() => setActiveCategoryId(category.id)}
+                          className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold ${activeCategory?.id === category.id ? "border-forest bg-forest text-white" : "border-line bg-paper text-forest"}`}
+                        >
+                          {category.nameFa}
+                          {count > 0 ? ` · ${count.toLocaleString("fa-IR")}` : ""}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {activeCategory ? (
+                    <section
+                      id="oil-active-needs"
+                      key={activeCategory.id}
+                      className="space-y-3"
+                      aria-label={activeCategory.nameFa}
+                    >
+                      <h3 className="text-sm font-bold text-forest">
+                        نیازهای {activeCategory.nameFa}
+                      </h3>
+                      <div className="grid grid-cols-2 gap-2">
+                        {selection.problems
+                          .filter((p) => p.categoryId === activeCategory.id)
+                          .map((problem) => (
                             <ChoiceButton
                               compact
-                              key={concern.id}
-                              selected={selectedConcerns.includes(concern.id)}
-                              title={concern.nameFa}
+                              key={problem.id}
+                              selected={selectedProblems.includes(problem.id)}
+                              title={problem.nameFa}
+                              subtitle={problem.medicalContext ? "نیازمند ارزیابی متخصص" : null}
                               onClick={() =>
-                                setSelectedConcerns((current) => toggleValue(current, concern.id))
+                                setSelectedProblems((current) => toggleValue(current, problem.id))
                               }
                             />
                           ))}
                       </div>
-                    </details>
-                  </section>
-                ) : null}
-                <p className="text-xs leading-6 text-muted" aria-live="polite">
-                  {(selectedProblems.length + selectedConcerns.length).toLocaleString("fa-IR")}{" "}
-                  موضوع انتخاب شده
-                </p>
-              </div>
-            ) : (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {textureOptions.map((option) => (
+                      <details className="rounded-xl bg-paper p-3">
+                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-forest">
+                          کاربردهای کلی {activeCategory.nameFa}
+                        </summary>
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          {selection.concerns
+                            .filter((c) => c.categoryId === activeCategory.id)
+                            .map((concern) => (
+                              <ChoiceButton
+                                compact
+                                key={concern.id}
+                                selected={selectedConcerns.includes(concern.id)}
+                                title={concern.nameFa}
+                                onClick={() =>
+                                  setSelectedConcerns((current) => toggleValue(current, concern.id))
+                                }
+                              />
+                            ))}
+                        </div>
+                      </details>
+                    </section>
+                  ) : null}
+                  <p className="text-xs leading-6 text-muted" aria-live="polite">
+                    {(selectedProblems.length + selectedConcerns.length).toLocaleString("fa-IR")}{" "}
+                    موضوع انتخاب شده
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {textureOptions.map((option) => (
+                    <ChoiceButton
+                      key={option}
+                      selected={texture === option}
+                      title={option}
+                      onClick={() => setTexture((current) => (current === option ? "" : option))}
+                    />
+                  ))}
                   <ChoiceButton
-                    key={option}
-                    selected={texture === option}
-                    title={option}
-                    onClick={() => setTexture((current) => (current === option ? "" : option))}
+                    selected={!texture}
+                    title="ترجیح خاصی ندارم"
+                    onClick={() => setTexture("")}
                   />
-                ))}
-                <ChoiceButton
-                  selected={!texture}
-                  title="ترجیح خاصی ندارم"
-                  onClick={() => setTexture("")}
-                />
-              </div>
-            )}
+                </div>
+              )}
+            </fieldset>
             <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
               <button
                 type="button"
                 disabled={stepIndex === 0 || pending}
-                onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                onClick={() => {
+                  setTextureOptions([]);
+                  setTexture("");
+                  setStepIndex((i) => Math.max(0, i - 1));
+                }}
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-forest disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -725,7 +786,7 @@ export function OilGuideQuestionnaire({ initialData }: { initialData: InitialDat
                   : stepIndex < steps.length - 1
                     ? "ادامه"
                     : canRecommend
-                      ? "دریافت سه پیشنهاد"
+                      ? "بررسی پیشنهادها"
                       : "مرور انتخاب‌ها"}
               </button>
             </div>

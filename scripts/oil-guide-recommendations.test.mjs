@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   attachCommerceMetadata,
+  catalogChoices,
+  rankAllMatches,
   buildRecommendationCandidatePool,
   rankOilRecommendations,
 } from "../src/server/oil-encyclopedia/recommendation-engine.mjs";
@@ -283,4 +285,33 @@ test("a caution duplicate needs its own warning and cannot borrow another row's 
       ),
     );
   }
+});
+
+test("catalog ranking skips unmapped leaders and preserves sold-out matches with distinct substitutes", () => {
+  const rows = fixtureOils(7).map((row) => ({
+    ...row,
+    category_ids: ["category-hair"],
+    concern_ids: ["concern-hair"],
+    area_slugs: ["hair"],
+  }));
+  const ranked = rankAllMatches(buildRecommendationCandidatePool(rows), {
+    categoryIds: ["category-hair"],
+  });
+  const catalog = new Map(
+    ranked
+      .slice(1)
+      .map((r, i) => [
+        r.oilId,
+        { availability: i < 2 ? "out_of_stock" : "available", productHref: "/product/" + i },
+      ]),
+  );
+  assert.deepEqual(
+    catalogChoices(ranked, catalog).map((x) => [x.oilId, x.alternativeId]),
+    [
+      ["OIL-002", "OIL-005"],
+      ["OIL-003", "OIL-006"],
+      ["OIL-004", undefined],
+    ],
+  );
+  assert.equal(catalogChoices(ranked, new Map()).length, 0);
 });

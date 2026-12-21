@@ -174,6 +174,12 @@ function ratio(matched, selected) {
  * @returns {Array<RecommendationCandidate & {score: number, breakdown: ScoreBreakdown[], reasonCodes: ReasonCode[]}>}
  */
 export function rankOilRecommendations(candidates, answers) {
+  const ranked = rankAllMatches(candidates, answers);
+  return ranked.length >= 3 ? ranked.slice(0, 3) : [];
+}
+
+/** @param {RecommendationCandidate[]} candidates @param {RecommendationAnswers} answers */
+export function rankAllMatches(candidates, answers) {
   const selected = {
     concernIds: strings(answers?.concernIds),
     categoryIds: strings(answers?.categoryIds),
@@ -253,7 +259,7 @@ export function rankOilRecommendations(candidates, answers) {
   }
 
   ranked.sort((a, b) => b.score - a.score || (a.oilId < b.oilId ? -1 : a.oilId > b.oilId ? 1 : 0));
-  return ranked.length >= 3 ? ranked.slice(0, 3) : [];
+  return ranked;
 }
 
 /**
@@ -273,3 +279,30 @@ export function attachCommerceMetadata(recommendations, commerceByOil = new Map(
 }
 
 export const recommendationWeights = WEIGHTS;
+
+/** @param {ReturnType<typeof rankAllMatches>} ranked
+ * @param {Map<string, CommerceStatus>} catalog */
+export function catalogChoices(ranked, catalog) {
+  const seen = new Set();
+  const matches = ranked.filter(({ oilId }) => {
+    const link = catalog.get(oilId);
+    if (
+      !link?.productHref ||
+      !["available", "out_of_stock"].includes(link.availability) ||
+      seen.has(oilId)
+    )
+      return false;
+    seen.add(oilId);
+    return true;
+  });
+  const primary = matches.slice(0, 3);
+  const available = matches.filter((x) => catalog.get(x.oilId)?.availability === "available");
+  const spare = available.filter((x) => !primary.includes(x));
+  return primary.map((item) => {
+    const alternative =
+      catalog.get(item.oilId)?.availability === "out_of_stock"
+        ? (spare.shift() ?? available.find((x) => primary.includes(x)))
+        : undefined;
+    return { oilId: item.oilId, alternativeId: alternative?.oilId };
+  });
+}
