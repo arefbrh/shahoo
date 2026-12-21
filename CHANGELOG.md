@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-20 — Keep customer login and guest cart transfer consistent (#30, T39)
+
+- Recheck OTP expiry after locking the challenge and preserve a replacement issued during verification.
+- Recheck guest cart ownership and token binding at transfer time so a delayed login cannot merge a cart already claimed by another account.
+
 ## 2026-12-20 — Preserve PayPing retry evidence (#21)
 
 - Reject ambiguous numeric inputs, repeated callback form fields and conflicting envelope/data fields before verification or browser redirect.

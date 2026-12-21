@@ -42,6 +42,8 @@ Controls, operator steps and gaps for the self-hosted store (Windows VPS + NSSM 
 <a id="otp-threat-model-and-bounded-send-budget--2026-12-01"></a>
 
 - Codes are 6 random digits (Persian and Arabic digits are normalized), stored as scrypt `s2` hashes. Each expires after 2 min, allows 5 attempts and is single-use.
+- Redemption locks the checked challenge and checks database time again before consuming it. A stale verification cannot invalidate a replacement. Keep application and database clocks synchronized.
+- When a customer signs in, direct cart adoption requires an unowned cart and the matching guest token hash at write time. Merging rechecks both that binding and destination ownership under cart locks before moving any lines.
 - **Send limits:** per mobile 5 per 15 min with a 60 s cooldown; per IP 20 per 30 min; per network (IPv4 /24, IPv6 /64) 60 per 30 min; shared across all identities (including no-IP requests) 50 per 15 min and 500 per 24 h (`SHAHOO_OTP_BURST_MAX`, `SHAHOO_OTP_DAY_MAX`). Mobiles without an active account may use only 60% of each shared budget, so a flood of random numbers cannot lock existing customers out.
 - Buckets lock in fixed order in one transaction; refusals consume nothing; failed or unknown deliveries keep their reservation.
 - **Verify limits:** 12 per mobile and 60 per IP per 30 min (guess bound about 12/10^6 per mobile). Windows are fixed, not rolling.

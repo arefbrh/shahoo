@@ -99,16 +99,49 @@ const provider: PaymentProvider = {
 
 test("guest cart merge sums once and a second merge does not duplicate quantity", async () => {
   const { db } = await open();
-  const first = await mergeCartInto(db, "cart-1", "cart-guest");
+  for (const expected of [
+    { customerId: "cust-a", guestTokenHash: "obsolete" },
+    { customerId: "other", guestTokenHash: "guest-hash" },
+  ]) {
+    assert.equal((await mergeCartInto(db, "cart-1", "cart-guest", expected)).merged, false);
+  }
+  const first = await mergeCartInto(db, "cart-1", "cart-guest", {
+    customerId: "cust-a",
+    guestTokenHash: "guest-hash",
+  });
   assert.equal(first.merged, true);
   const lines = await db.select().from(cartItems).where(eq(cartItems.cartId, "cart-1"));
   assert.equal(lines.length, 1);
   assert.equal(lines[0]?.quantity, 4);
-  const second = await mergeCartInto(db, "cart-1", "cart-guest");
+  const second = await mergeCartInto(db, "cart-1", "cart-guest", {
+    customerId: "cust-a",
+    guestTokenHash: "guest-hash",
+  });
   assert.equal(second.merged, false);
   const [again] = await db.select().from(cartItems).where(eq(cartItems.cartId, "cart-1"));
   assert.equal(again?.quantity, 4);
   assert.equal((await db.select().from(carts).where(eq(carts.id, "cart-guest"))).length, 0);
+});
+
+test("login cannot merge a guest cart claimed by another account after lookup", async () => {
+  const { db } = await open();
+  await db
+    .insert(schema.customers)
+    .values({ id: "cust-b", mobile: "09120000853", fullName: "Synthetic" });
+  await db
+    .update(carts)
+    .set({ customerId: "cust-b", guestTokenHash: null })
+    .where(eq(carts.id, "cart-guest"));
+  const stale = await mergeCartInto(db, "cart-1", "cart-guest", {
+    customerId: "cust-a",
+    guestTokenHash: "guest-hash",
+  });
+  assert.equal(stale.merged, false);
+  const [source] = await db.select().from(carts).where(eq(carts.id, "cart-guest"));
+  assert.equal(source.customerId, "cust-b");
+  const lines = await db.select().from(cartItems);
+  assert.equal(lines.length, 2);
+  assert.ok(lines.every((line) => line.quantity === 2));
 });
 
 test("repeated local adopt uses the larger quantity and does not add it twice", async () => {
