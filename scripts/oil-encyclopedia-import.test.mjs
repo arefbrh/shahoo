@@ -101,3 +101,10 @@ test("active JSON tables are imported in foreign-key dependency order", () => {
     /Foreign-key dependency cycle/,
   );
 });
+
+test("only empty optional claims app references become SQL null", () => {
+  const rows = [{ app_id: "" }, { app_id: "HS-01" }, { app_id: "unknown" }, { app_id: null }, {}];
+  assert.deepEqual(normalizeTableRows("claims", rows), [{ app_id: null }, ...rows.slice(1)]);
+  assert.equal(rows[0].app_id, "");
+  assert.deepEqual(normalizeTableRows("problem_oil_map", rows), rows);
+});

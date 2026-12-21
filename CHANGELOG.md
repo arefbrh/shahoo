@@ -2,6 +2,10 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-21 — Oil encyclopedia v3.2 import (#37)
+
+- Import reciprocal protocol links transactionally and normalize absent optional claim references. Preserve all publication and integrity checks.
+
 ## 2026-12-21 — Oil Guide catalog matching (#37)
 
 - Illustrated category cards, multi-need matching and conditional texture follow-up. Compare up to three approved catalog oils by relevance, including sold-out choices with available substitutes where possible. No live data or activation change.
