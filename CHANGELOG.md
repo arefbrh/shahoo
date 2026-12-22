@@ -2,6 +2,10 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-22 — Storefront and catalog visibility (T25)
+
+- Removed the paused guide from product editing, public product details, banners, the CMS page list and new demo pages. Preserved historical metadata on edit and blocked the older product finder endpoint. The old hosted build has a separate route-level block.
+
 ## 2026-12-22 — Oil Guide deferred until after launch (#37)
 
 - Hid existing menu entries and removed the guide from navigation seeds and sitemap generation. Blocked guide routes, the legacy CMS page and server functions.

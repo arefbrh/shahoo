@@ -19,7 +19,7 @@ unzip -tq v41.zip
 
 Expect 15,087,982 bytes and 296 files. Start with INTEGRATION_HANDOFF.md. Native v4.1 has 56 data tables, 59 DDL tables and seven public views. The v3.2 compatibility snapshot omits new research. Keep these separate and review native importer support in isolation before any migration. Of 803 need links across 41 oils and 59 needs, zero have public clearance. Thirteen internal candidate pairs and 41 safety files confer no approval. Resume research from research/pair_queue.json at COV-OIL-003-PB-HS-02 after owner review.
 
-The parent route and eight functions call requireOilGuide. The CMS alias, saved menus, seed navigation and sitemap are separately restricted. Only the isolated mobile test supplies a private fixture implementation. A future reopening must review each boundary, safety, product mapping and eligibility, then retest before public use.
+The parent route, eight guide functions and the legacy listOilProducts endpoint call requireOilGuide. D-018 also hides guide-targeted banners, public product metadata, the CMS page listing and the catalog editing fields. Existing product metadata survives other edits. The Vercel project rule “Pause Oil Guide until post-launch review” returns 404 for the guide subtree and CMS alias on older deployments. Retain it until a separate reviewed reopening. Check the actual served build and sitemap independently of GitHub merges. The CMS alias, saved menus, seed navigation and sitemap are separately restricted. Only the isolated mobile test supplies a private fixture implementation. A future reopening must review each boundary, safety, product mapping and eligibility, then retest before public use.
 
 ## 0. Customer guide contract · 2026-12-21 · D-017
 
