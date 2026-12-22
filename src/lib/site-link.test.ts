@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isPlainClick, spaHref } from "./site-link.ts";
+import { isPlainClick, spaHref, isOilGuideLink } from "./site-link.ts";
 
 test("only same-site page paths use the client router", () => {
   assert.equal(spaHref("/products?category=oil"), "/products?category=oil");
@@ -37,4 +37,19 @@ test("modified or targeted clicks stay with the browser", () => {
   assert.equal(isPlainClick({ ...base, button: 1 }), false);
   assert.equal(isPlainClick(base, "_blank"), false);
   assert.equal(isPlainClick({ ...base, defaultPrevented: true }), false);
+});
+
+test("paused guide navigation covers saved menu URLs without hiding products", () => {
+  for (const href of [
+    "/oil-guide",
+    "/oil-guide/search?q=x",
+    "/pages/oil-guide#start",
+    "https://example.org/OIL-GUIDE/",
+    "/%6fil-guide",
+  ]) {
+    assert.equal(isOilGuideLink(href), true);
+  }
+  for (const href of ["/products", "/product/oil-guide", "/oil-guide-book"]) {
+    assert.equal(isOilGuideLink(href), false);
+  }
 });

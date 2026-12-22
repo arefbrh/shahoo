@@ -23,3 +23,6 @@ storage
 .DS_Store
 screenshots
 checkpoints
+
+# Owner archive, never needed in an application image
+research/oil-guide/

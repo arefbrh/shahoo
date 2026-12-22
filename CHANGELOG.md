@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-22 — Oil Guide deferred until after launch (#37)
+
+- Hid existing menu entries and removed the guide from navigation seeds and sitemap generation. Blocked guide routes, the legacy CMS page and server functions.
+- Preserved the engine and private regression coverage. Archived the complete v4.1 Research Partial package encrypted outside the web root. No live import or scientific approval.
+
 ## 2026-12-21 — Oil encyclopedia v3.2 import (#37)
 
 - Import reciprocal protocol links transactionally and normalize absent optional claim references. Preserve all publication and integrity checks.

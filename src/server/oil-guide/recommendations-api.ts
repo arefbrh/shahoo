@@ -1,3 +1,4 @@
+import { requireOilGuide } from "@/lib/oil-guide-access";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
@@ -29,10 +30,14 @@ const answersSchema = z
     message: "Select at least one area and category.",
   });
 
-export const getOilGuideQuestionnaire = createServerFn({ method: "GET" }).handler(async () =>
-  readOilGuideQuestionnaire(),
-);
+export const getOilGuideQuestionnaire = createServerFn({ method: "GET" }).handler(async () => {
+  requireOilGuide();
+  return readOilGuideQuestionnaire();
+});
 
 export const submitOilGuideAnswers = createServerFn({ method: "POST" })
   .validator((input: unknown) => answersSchema.parse(input))
-  .handler(async ({ data }) => recommendOilGuide(data, true));
+  .handler(async ({ data }) => {
+    requireOilGuide();
+    return recommendOilGuide(data, true);
+  });

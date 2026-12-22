@@ -210,6 +210,23 @@ async function campaign() {
     assert.equal(address.address, "127.0.0.1");
     origin = `http://127.0.0.1:${address.port}`;
     process.env.APP_URL = origin;
+    // The ordinary storefront must keep the entire guide offline (D-018).
+    for (const path of [
+      "/oil-guide",
+      "/oil-guide/search?q=sample",
+      "/oil-guide/oils/example",
+      "/pages/oil-guide",
+    ]) {
+      const result = await fetch(origin + path, {
+        headers: { Accept: "text/html" },
+        redirect: "manual",
+      });
+      assert.equal(result.status, 404, path);
+      await result.text();
+    }
+    const sitemap = await fetch(origin + "/sitemap.xml");
+    assert.equal(sitemap.status, 200);
+    assert.doesNotMatch(await sitemap.text(), /\/oil-guide/);
     browser = await chromium.launch({
       executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
       args: process.getuid?.() === 0 ? ["--no-sandbox"] : [],

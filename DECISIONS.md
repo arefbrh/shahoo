@@ -52,7 +52,7 @@ Engineering decisions that later work must not silently reverse. Grouped by area
 - Fixed page slugs stay tied to their routes; CMS pages use `/pages/{slug}`, published only, plain-text bodies. CMS never deletes records to hide legacy sections; editor-owned copy wins over seed updates.
 - Sitemap/robots/JSON-LD: canonical host from `APP_URL` or the request; no `aggregateRating`; offer prices in IRR.
 - Customer account views are customer-scoped, show Persian labels, never raw internal states or staff-only notes. Demographic answers are optional and reported only in aggregate.
-- The oil encyclopedia feeds only the oil recommendation engine (GitHub #37); no public encyclopedia pages or generated content in this phase.
+- D-018 (#37). Keep Oil Guide offline through launch. Deny navigation and server calls regardless of database settings. Preserve the engine, isolated regression fixture and encrypted v4.1 research archive. Reopening requires a separate post-launch decision and review.
 - Brand assets, Persian copy and RTL are preserved; no invented trust marks or shipment states.
 
 ## Reviewed bootstrap compatibility (2026-12-11)
