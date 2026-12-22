@@ -14,7 +14,7 @@ Start with [AGENTS.md](../AGENTS.md) (rules) and [STATUS.md](STATUS.md) (current
 | [PAYMENT_AND_SMS_INTEGRATION.md](PAYMENT_AND_SMS_INTEGRATION.md) | Payment gateways (PayPing, Zarinpal, Zibal, sandbox), payment state machine, SMS panels and order SMS, activation checklists |
 | [MEDIA_STORAGE.md](MEDIA_STORAGE.md) | Media upload/storage (local disk, S3-compatible), CMS media |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Go-live checklist and release verdict criteria |
-| [OIL_GUIDE_PRODUCT_AND_DESIGN_HANDOFF.md](OIL_GUIDE_PRODUCT_AND_DESIGN_HANDOFF.md) | Oil Guide product/design specification |
+| [OIL_GUIDE_PRODUCT_AND_DESIGN_HANDOFF.md](OIL_GUIDE_PRODUCT_AND_DESIGN_HANDOFF.md) | Paused until after launch · encrypted v4.1 recovery and preserved design |
 
 Root files: [README.md](../README.md) (overview, quick start), [CHANGELOG.md](../CHANGELOG.md), [DECISIONS.md](../DECISIONS.md), [SECURITY.md](../SECURITY.md), [CONTRIBUTING.md](../CONTRIBUTING.md). Brand assets: [public/assets/brand/README_BRAND_ASSETS.md](../public/assets/brand/README_BRAND_ASSETS.md).
 

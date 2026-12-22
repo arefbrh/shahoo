@@ -169,7 +169,21 @@ if (
       return nativeFetch(input, options);
     };
     try {
-      server = await createServer(browserLabViteOptions(root, lab));
+      // Exercise the preserved questionnaire only inside this isolated PGlite fixture.
+      // No build flag, environment variable or request can enable it in the app.
+      server = await createServer({
+        ...browserLabViteOptions(root, lab),
+        plugins: [
+          {
+            name: "private-oil-guide-fixture",
+            enforce: "pre",
+            load(id) {
+              if (id.endsWith("/src/lib/oil-guide-access.ts"))
+                return "export function requireOilGuide() {}";
+            },
+          },
+        ],
+      });
       db = await (await server.ssrLoadModule("/src/lib/db.ts")).getPglite();
       await server.listen();
       const address = server.httpServer.address();

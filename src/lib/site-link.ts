@@ -34,3 +34,13 @@ export function isPlainClick(
     (!target || target === "_self")
   );
 }
+
+// Includes previously seeded navigation and links saved in the CMS before D-018.
+export function isOilGuideLink(href: string): boolean {
+  try {
+    const path = new URL(href, "https://store.invalid").pathname;
+    return /^\/+(?:pages\/)?oil-guide(?:\/|$)/i.test(decodeURIComponent(path));
+  } catch {
+    return false;
+  }
+}

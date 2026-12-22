@@ -4,11 +4,26 @@
 **Repository:** `shahoo-workspace/shahoo`  
 **Merged implementation PRs:** [#45 — taxonomy discovery](https://github.com/shahoo-workspace/shahoo/pull/45) · [#46 — guided recommendations](https://github.com/shahoo-workspace/shahoo/pull/46)\
 **Related Issue:** [#37 — Oil Encyclopedia integration](https://github.com/shahoo-workspace/shahoo/issues/37)  
-**Source database:** SHAHOO Oil Encyclopedia v3.2 (41 canonical oils)
+**Suspended by owner · D-018 · 2026-12-22.** Excluded from the release backlog. No guide work, live import, customer recommendations or automatic activation at launch. #37 is deferred without acceptance. The sections below document the preserved design and historical v3.2 implementation.
+
+### Recover the latest research package after launch
+
+The owner archive is [SHAHOO Oil Encyclopedia v4.1 Research Partial](../research/oil-guide/SHAHOO_Oil_Encyclopedia_v4.1_Research_Partial.zip.gpg). This repository is public. Keep the separately delivered recovery key and decrypted contents outside the checkout, web root and deployment inputs. In a private directory with GnuPG, supply the key interactively.
+
+```sh
+umask 077
+gpg --output v41.zip --decrypt /path/to/checkout/research/oil-guide/SHAHOO_Oil_Encyclopedia_v4.1_Research_Partial.zip.gpg
+echo '71fa6f8f8d194f0dad9ec699d95c36f994823246bbfc9cbbb46869bba9ccb20c  v41.zip' | sha256sum -c -
+unzip -tq v41.zip
+```
+
+Expect 15,087,982 bytes and 296 files. Start with INTEGRATION_HANDOFF.md. Native v4.1 has 56 data tables, 59 DDL tables and seven public views. The v3.2 compatibility snapshot omits new research. Keep these separate and review native importer support in isolation before any migration. Of 803 need links across 41 oils and 59 needs, zero have public clearance. Thirteen internal candidate pairs and 41 safety files confer no approval. Resume research from research/pair_queue.json at COV-OIL-003-PB-HS-02 after owner review.
+
+The parent route and eight functions call requireOilGuide. The CMS alias, saved menus, seed navigation and sitemap are separately restricted. Only the isolated mobile test supplies a private fixture implementation. A future reopening must review each boundary, safety, product mapping and eligibility, then retest before public use.
 
 ## 0. Customer guide contract · 2026-12-21 · D-017
 
-The owner resumed design under #37. This section controls where older sections differ.
+Retained design for the post-launch review. D-018 controls activation.
 
 - Keep the entire encyclopedia reusable and read-only. Link detailed needs through published problem, category, concern and oil relationships. Never infer benefits from names. Medical topics remain informational. Missing approvals, warnings or product mappings cannot be bypassed to fill cards.
 - Start with illustrated category cards. Allow multiple categories and needs without asking customers to prioritize. Use one prompt per step. Ask about texture only when a possible answer changes the leading catalog oils or their order. Let the customer skip it or edit answers.

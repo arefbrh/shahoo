@@ -41,3 +41,8 @@ screenshots/
 checkpoints/
 data/
 .DS_Store
+
+# Only the encrypted research archive belongs in source control.
+/research/oil-guide/*
+!/research/oil-guide/*.zip.gpg
+SHAHOO-v4.1-recovery.txt

@@ -1,3 +1,4 @@
+import { isOilGuideLink } from "@/lib/site-link";
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -276,7 +277,7 @@ export const getShell = createServerFn({ method: "GET" }).handler(async (): Prom
     logos,
     layout,
     promo: publicPromo(promoRaw.text),
-    nav: headerLinks.map(link),
+    nav: headerLinks.filter((row) => !isOilGuideLink(row.href)).map(link),
     footer: [
       { title: "فروشگاه", links: footerShop },
       { title: "راهنما", links: footerHelp },
@@ -310,7 +311,7 @@ async function menuLinks(db: Awaited<ReturnType<typeof getDb>>, key: string): Pr
     .innerJoin(navigationMenus, eq(navigationItems.menuId, navigationMenus.id))
     .where(and(eq(navigationMenus.key, key), eq(navigationItems.isActive, true)))
     .orderBy(asc(navigationItems.sortOrder));
-  return rows.map(link);
+  return rows.filter((row) => !isOilGuideLink(row.href)).map(link);
 }
 
 function link(row: { label: string; href: string }): NavLink {
@@ -645,6 +646,7 @@ export const getProduct = createServerFn({ method: "GET" })
 export const getPage = createServerFn({ method: "GET" })
   .validator((input: unknown) => z.object({ slug: z.string().min(1).max(80) }).parse(input))
   .handler(async ({ data }): Promise<SitePage | null> => {
+    if (data.slug.toLowerCase() === "oil-guide") return null;
     const db = await readyDb();
     const [page] = await db
       .select()

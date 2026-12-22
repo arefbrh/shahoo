@@ -403,7 +403,6 @@ async function insertDemo(tx: SeedTx): Promise<void> {
     .values([
       link("nav-home", "menu-header", "خانه", "/", 1),
       link("nav-products", "menu-header", "محصولات", "/products", 2),
-      link("nav-oil", "menu-header", "راهنمای روغن", "/oil-guide", 3),
       link("nav-magazine", "menu-header", "مجله", "/magazine", 4),
       link("nav-about", "menu-header", "درباره ما", "/about", 5),
       link("nav-contact", "menu-header", "تماس", "/contact", 6),
