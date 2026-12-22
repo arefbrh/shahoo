@@ -214,16 +214,11 @@ export async function downloadInvoicePng(order: OrderView) {
   const pageSize = 14;
   const pages = Math.max(1, Math.ceil(order.lines.length / pageSize));
   const logo = new Image();
-  logo.src = "/assets/brand/shahoo-logo-minimal.jpg";
+  logo.src = "/assets/brand/shahoo-logo-minimal.png";
   try {
     await logo.decode();
   } catch {
-    logo.src = "/assets/brand/shahoo-logo-minimal.png";
-    try {
-      await logo.decode();
-    } catch {
-      /* Keep a text-only brand mark if the optional logo is unavailable. */
-    }
+    /* Keep a text-only brand mark if the optional logo is unavailable. */
   }
   for (let page = 0; page < pages; page++) {
     const start = page * pageSize;

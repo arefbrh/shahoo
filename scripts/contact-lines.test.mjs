@@ -21,7 +21,13 @@ test("contact lines render nothing clickable until a real value is saved", async
   const profileOut = new URL("./_public-profile.mjs", import.meta.url);
   const linesOut = new URL("./_contact-lines.mjs", import.meta.url);
   const digitsOut = new URL("./_digits.mjs", import.meta.url);
+  const iconsOut = new URL("./_icons.mjs", import.meta.url);
   try {
+    emit(
+      "icons.tsx",
+      iconsOut,
+      readFileSync(new URL("../src/components/site/icons.tsx", import.meta.url), "utf8"),
+    );
     emit(
       "digits.ts",
       digitsOut,
@@ -42,7 +48,8 @@ test("contact lines render nothing clickable until a real value is saved", async
         /import \{ contactRows \} from "@\/lib\/public-profile";\r?\n/,
         'import { contactRows } from "./_public-profile.mjs";\n',
       )
-      .replace(/import type \{ StoreProfile \} from "@\/lib\/store-types";\r?\n/, "");
+      .replace(/import type \{ StoreProfile \} from "@\/lib\/store-types";\r?\n/, "")
+      .replace('from "@/components/site/icons";', 'from "./_icons.mjs";');
     emit("contact-lines.tsx", linesOut, linesSource);
     const loaded = await import(`${linesOut.href}?t=${Date.now()}`);
     const empty = renderToString(
@@ -87,5 +94,6 @@ test("contact lines render nothing clickable until a real value is saved", async
     rmSync(profileOut, { force: true });
     rmSync(linesOut, { force: true });
     rmSync(digitsOut, { force: true });
+    rmSync(iconsOut, { force: true });
   }
 });

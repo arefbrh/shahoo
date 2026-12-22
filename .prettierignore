@@ -5,7 +5,6 @@ migrations/
 docs/
 *.md
 public/
-brand-sources/
 .output/
 .tanstack/
 .vercel/

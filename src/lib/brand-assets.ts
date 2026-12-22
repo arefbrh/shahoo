@@ -19,7 +19,11 @@ const VARIANTS: Record<string, Partial<Record<BrandSlot, Variant>>> = {
   },
   "/assets/brand/shahoo-logo-primary.png": {
     header: { src: "/assets/brand/shahoo-logo-primary-h288.webp", width: 219, height: 288 },
-    footer: { src: "/assets/brand/shahoo-logo-primary-h288.webp", width: 219, height: 288 },
+    footer: {
+      src: "/assets/brand/shahoo-logo-primary-on-dark-h288.webp",
+      width: 219,
+      height: 288,
+    },
     hero: { src: "/assets/brand/shahoo-logo-primary-h640.webp", width: 487, height: 640 },
   },
 };

@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { SiteLink } from "./site-link";
 import { brandImage } from "@/lib/brand-assets";
-import { Heart, Menu, Search, User, X } from "lucide-react";
+import { Heart, Menu, Search, User, X } from "@/components/site/icons";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ShellData, TrustMarkItem } from "@/lib/store-types";
 import { getCart } from "@/server/commerce/api";

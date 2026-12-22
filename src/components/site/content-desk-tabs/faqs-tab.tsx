@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from "@/components/site/icons";
 import { useState } from "react";
 import type { CmsDesk, CmsResult, FaqItemDraft } from "@/lib/cms-types";
 import { saveProductFaqsFn } from "@/server/cms/api";
@@ -102,7 +103,7 @@ export function FaqsTab({
                   className="rounded-lg border border-line px-2 py-1 text-xs disabled:opacity-40"
                   title="انتقال به بالا"
                 >
-                  ↑
+                  <ArrowUp className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -111,7 +112,7 @@ export function FaqsTab({
                   className="rounded-lg border border-line px-2 py-1 text-xs disabled:opacity-40"
                   title="انتقال به پایین"
                 >
-                  ↓
+                  <ArrowDown className="h-4 w-4" />
                 </button>
                 <label className="flex items-center gap-1.5 text-xs text-muted">
                   <input
