@@ -121,7 +121,7 @@ function ArticleForm({
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           aria-label="عنوان مقاله"
-          placeholder="عنوان مقاله؛ مثلاً راهنمای انتخاب روغن زیتون"
+          placeholder="عنوان مقاله؛ مثلاً نگهداری روغن زیتون"
         />
         <input
           className={fieldClass}

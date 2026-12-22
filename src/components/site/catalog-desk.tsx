@@ -437,9 +437,6 @@ function ProductEditor({
   const [seoTitle, setSeoTitle] = useState(product?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(product?.seoDescription ?? "");
   const [specs, setSpecs] = useState(product?.specs ?? []);
-  const [intendedUse, setIntendedUse] = useState<string[]>(product?.oilFinder?.intendedUse ?? []);
-  const [texture, setTexture] = useState(product?.oilFinder?.texture ?? "");
-  const [scent, setScent] = useState(product?.oilFinder?.scent ?? "");
   const [categoryId, setCategoryId] = useState(
     product?.categoryId ?? catalog.categories[0]?.id ?? "",
   );
@@ -587,8 +584,7 @@ function ProductEditor({
           storageInstructions,
           seoTitle,
           seoDescription,
-          oilFinder:
-            intendedUse.length || texture || scent ? { intendedUse, texture, scent } : null,
+          oilFinder: null,
           specs,
           isOrganic,
           isBestSeller,
@@ -753,63 +749,6 @@ function ProductEditor({
           />
         </label>
       </div>
-      <fieldset className="space-y-3 rounded-2xl border border-line p-3">
-        <legend className="px-1 text-sm font-bold text-forest">
-          اطلاعات راهنمای انتخاب روغن (اختیاری)
-        </legend>
-        <div className="flex flex-wrap gap-3 text-sm">
-          {[
-            ["skin", "مراقبت پوست و ماساژ"],
-            ["hair", "ساقه مو"],
-            ["cooking", "سالاد و پخت ملایم"],
-            ["general", "آشنایی کلی"],
-          ].map(([value, label]) => (
-            <label key={value} className="inline-flex min-h-11 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={intendedUse.includes(value!)}
-                disabled={!canWrite}
-                onChange={() =>
-                  setIntendedUse((current) =>
-                    current.includes(value!)
-                      ? current.filter((item) => item !== value)
-                      : [...current, value!],
-                  )
-                }
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-bold text-forest">
-            بافت
-            <select
-              value={texture}
-              disabled={!canWrite}
-              onChange={(event) => setTexture(event.target.value)}
-              className={`${fieldClass} mt-2`}
-            >
-              <option value="">بدون انتخاب</option>
-              <option value="light">سبک</option>
-              <option value="rich">غلیظ</option>
-            </select>
-          </label>
-          <label className="text-sm font-bold text-forest">
-            عطر
-            <select
-              value={scent}
-              disabled={!canWrite}
-              onChange={(event) => setScent(event.target.value)}
-              className={`${fieldClass} mt-2`}
-            >
-              <option value="">بدون انتخاب</option>
-              <option value="mild">ملایم</option>
-              <option value="herbal">گیاهی</option>
-            </select>
-          </label>
-        </div>
-      </fieldset>
       <fieldset className="space-y-3 rounded-2xl border border-line p-3">
         <legend className="px-1 text-sm font-bold text-forest">ویژگی‌های محصول</legend>
         {canWrite && specs.length < 12 && (

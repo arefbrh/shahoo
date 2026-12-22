@@ -435,15 +435,17 @@ async function insertDemo(tx: SeedTx): Promise<void> {
   ]);
 
   await tx.insert(sitePages).values(
-    seedPages.map((page) => ({
-      id: `page-${page.slug}`,
-      slug: page.slug,
-      title: page.title,
-      body: page.body,
-      seoTitle: page.seoTitle,
-      seoDescription: page.seoDescription,
-      isPublished: true,
-    })),
+    seedPages
+      .filter((page) => page.slug !== "oil-guide")
+      .map((page) => ({
+        id: `page-${page.slug}`,
+        slug: page.slug,
+        title: page.title,
+        body: page.body,
+        seoTitle: page.seoTitle,
+        seoDescription: page.seoDescription,
+        isPublished: true,
+      })),
   );
 
   await tx

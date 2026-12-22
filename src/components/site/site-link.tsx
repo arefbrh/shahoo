@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
-import { isPlainClick, spaHref } from "@/lib/site-link";
+import { isOilGuideLink, isPlainClick, spaHref } from "@/lib/site-link";
 
 /**
  * Link for hrefs that come from editable content (menu, footer, banners).
@@ -14,6 +14,7 @@ export function SiteLink({
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
   const router = useRouter();
+  if (isOilGuideLink(href)) return null;
   const internal = spaHref(href);
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);

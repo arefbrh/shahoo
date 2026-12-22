@@ -363,15 +363,17 @@ export async function loadCmsDesk(db: Database): Promise<CmsDesk> {
       mobileMediaId: row.mobileMediaId,
     })),
     menus,
-    pages: pageRows.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      body: row.body,
-      seoTitle: row.seoTitle,
-      seoDescription: row.seoDescription,
-      isPublished: row.isPublished,
-    })),
+    pages: pageRows
+      .filter((row) => row.slug.toLowerCase() !== "oil-guide")
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        body: row.body,
+        seoTitle: row.seoTitle,
+        seoDescription: row.seoDescription,
+        isPublished: row.isPublished,
+      })),
     articles: articleRows.map((row) => ({
       id: row.id,
       slug: row.slug,

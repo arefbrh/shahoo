@@ -1,3 +1,4 @@
+import { requireOilGuide } from "@/lib/oil-guide-access";
 import { isOilGuideLink } from "@/lib/site-link";
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -381,6 +382,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
       intervalMs: Math.min(15000, Math.max(3000, carouselInterval)),
     },
     banners: bannerRows
+      .filter((row) => !isOilGuideLink(row.ctaHref))
       .filter((row) => bannerIsVisible(row.startsAt, row.endsAt, Date.now()))
       .map((row) => toBanner(row, bannerMedia)),
     sections: sectionRows.map(toSection),
@@ -639,7 +641,7 @@ export const getProduct = createServerFn({ method: "GET" })
       specs: specs.map((spec) => ({ label: spec.label, text: spec.value })),
       gallery: galleryRows,
       variants,
-      oilFinder: product.oilFinder,
+      oilFinder: null,
     };
   });
 
@@ -800,6 +802,7 @@ export const quoteCart = createServerFn({ method: "POST" })
   .handler(async ({ data }) => quoteCartWithDb(await readyDb(), data));
 
 export const listOilProducts = createServerFn({ method: "GET" }).handler(async () => {
+  requireOilGuide();
   const db = await readyDb();
   const rows = await db
     .select({

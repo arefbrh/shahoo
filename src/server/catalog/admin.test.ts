@@ -155,6 +155,8 @@ test("product create and edit persist entered content and specs while preserving
     [{ label: "روش پرس", value: "پرس سرد" }],
   );
 
+  const legacy = { intendedUse: ["skin"], texture: "light", scent: "mild" };
+  await db.update(products).set({ oilFinder: legacy }).where(eq(products.id, product.id));
   const edited = await saveProductWithAdmin(db, admin, {
     ...base,
     id: product.id,
@@ -170,6 +172,7 @@ test("product create and edit persist entered content and specs while preserving
   });
   assert.equal(edited.ok, true);
   const [afterEdit] = await db.select().from(products).where(eq(products.id, product.id));
+  assert.deepEqual(afterEdit?.oilFinder, legacy);
   assert.equal(afterEdit?.name, "روغن ویرایش‌شده");
   assert.equal(afterEdit?.homepageTitle, "عنوان خانه واردشده");
   assert.equal(afterEdit?.origin, "منشأ واردشده توسط مدیر");
