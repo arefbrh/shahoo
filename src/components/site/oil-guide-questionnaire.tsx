@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SiteLink } from "./site-link";
 import {
@@ -8,7 +9,7 @@ import {
   LoaderCircle,
   RotateCcw,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/site/icons";
 import type {
   OilGuideQuestionnaireData,
   OilGuideRecommendationResult,
@@ -29,31 +30,97 @@ function toggleValue(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
-const illustrations: Record<string, string> = {
-  "cat-hair-shaft": "M17 5C2 25 36 23 14 48 M25 4C8 24 45 26 23 49 M34 6C17 24 51 24 33 46",
-  "cat-hair-roots-scalp":
-    "M5 31Q15 26 19 35Q26 54 34 35Q38 25 51 31 M27 39Q27 14 14 6Q31 12 27 39 M38 20Q38 14 44 8Q55 23 44 23Q38 23 38 20",
-  "cat-skin":
-    "M19 48L20 39Q8 32 13 17Q18 3 35 9Q42 12 41 21L46 29L41 30Q42 42 32 40L33 48 M30 22Q34 25 37 22 M16 25Q25 23 27 10",
-  "cat-traditional-topical":
-    "M11 45Q17 28 39 15 M17 33Q5 10 46 7Q48 38 17 33 M22 26L23 18 M29 21L38 21 M8 47Q28 40 47 47",
-  "cat-massage":
-    "M5 40C5 32 48 30 50 40C51 49 5 50 5 40 M12 29C12 21 43 21 43 29C43 36 12 37 12 29 M19 18C18 12 33 7 37 13C42 21 20 24 19 18",
+const illustrations: Record<string, { viewBox: string; body: ReactNode }> = {
+  "cat-hair-shaft": {
+    viewBox: "0 0 48 48",
+    body: (
+      <>
+        <mask id="hs" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+          <rect width="48" height="48" fill="#fff" />
+          <path d="M12 9Q21 16 34 6" fill="none" stroke="#000" strokeWidth="1.8" />
+          <path d="M12 17Q21 24 34 14" fill="none" stroke="#000" strokeWidth="1.8" />
+          <path d="M12 25Q21 32 34 22" fill="none" stroke="#000" strokeWidth="1.8" />
+          <path d="M12 33Q21 40 34 30" fill="none" stroke="#000" strokeWidth="1.8" />
+        </mask>
+        <clipPath id="hc">
+          <circle cx="21" cy="21" r="16.500" />
+        </clipPath>
+        <g clipPath="url(#hc)">
+          <path
+            fill="currentColor"
+            mask="url(#hs)"
+            d="M18.5 2C25 12 15 22 16.5 31C17 35 18 38 19.500 41L29 39C26.500 33 26 28 28 21C30.500 13 30 7 27.500 2Z"
+          />
+        </g>
+        <circle cx="21" cy="21" r="18" fill="none" stroke="currentColor" strokeWidth="3" />
+        <path d="M34 34L45 45" stroke="currentColor" strokeWidth="4.500" strokeLinecap="round" />
+      </>
+    ),
+  },
+  "cat-hair-roots-scalp": {
+    viewBox: "0 0 48 48",
+    body: (
+      <>
+        <g fill="currentColor">
+          <path d="M11.588 27.977a7.79 7.79 0 0 1 7.119 4.625c2.04 4.583 8.546 4.583 10.586 0a7.79 7.79 0 0 1 7.12-4.625H44v2h-7.588a5.79 5.79 0 0 0-5.292 3.437c-2.744 6.166-11.496 6.166-14.24 0a5.79 5.79 0 0 0-5.292-3.437H4v-2zm-3.839 6.992a1 1 0 1 1 0 1.998a1 1 0 0 1 0-1.998m3.502 0a1 1 0 1 1 0 1.998a1 1 0 0 1 0-1.998m25.498 0a.999.999 0 1 1 0 1.998a.999.999 0 0 1 0-1.998m3.502 0a1 1 0 1 1 0 1.998a1 1 0 0 1 0-1.998" />
+          <path d="M30.74 10.164a1.01 1.01 0 0 1 1.405 1.303c-.113.246-.851 1.862-1.595 3.535a161 161 0 0 0-1.04 2.382c-.308.725-.501 1.215-.55 1.382l-.006.023c-.306 1.066-1.589 5.589-.727 9.47c.605 2.732.01 4.517-1.16 5.578c-1.09.986-2.453 1.133-3 1.133c-.532 0-2.033-.131-3.172-1.28c-1.21-1.22-1.72-3.271-.86-6.471c2.92-10.888 9.997-16.524 10.575-16.97zM5.999 31.973a1 1 0 1 1 0 2a1 1 0 0 1 0-2m3.501 0a.999.999 0 1 1 0 1.998a.999.999 0 0 1 0-1.998m3.501 0A1 1 0 1 1 13 33.972a1 1 0 0 1 .001-2m21.998.001a1 1 0 1 1 0 2a1 1 0 0 1 0-2m3.501 0a.999.999 0 1 1 0 1.998a.999.999 0 0 1 0-1.998m3.501 0A1 1 0 1 1 42 33.972a1 1 0 0 1 .001-2" />
+        </g>
+      </>
+    ),
+  },
+  "cat-skin": {
+    viewBox: "0 0 24 24",
+    body: (
+      <>
+        <g
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+        >
+          <path d="M8 21.5V19l-3.25-4.75c-.75-1-.5-2 .25-2.5s1.75-.25 2.25.75L8.5 14V5.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V11V4c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v7v-5.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v6V8c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v7c0 3-2 4.5-3.5 4.5v2" />
+          <path
+            fill="currentColor"
+            d="M13.75 12.5c1 1.25 1.75 2 1.75 3s-.75 1.75-1.75 1.75S12 16.5 12 15.5s.75-1.75 1.75-3"
+          />
+        </g>
+      </>
+    ),
+  },
+  "cat-traditional-topical": {
+    viewBox: "0 0 24 24",
+    body: (
+      <>
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+          d="m11.49 9.57l-.98-1.14q-.66-.75.14-1.34l4.83-3.58q.8-.59 1.46.17l.12.14q.66.76-.04 1.48l-4.17 4.3q-.7.72-1.36-.03M4.25 13.5h15.5a7.75 7.75 0 0 1-15.5 0"
+        />
+      </>
+    ),
+  },
+  "cat-massage": {
+    viewBox: "0 0 24 24",
+    body: (
+      <>
+        <path
+          fill="currentColor"
+          d="M7.85 13.775Q6.75 13.65 5.888 13T4.6 11.325L2 5l6-3l2 3h5.2q.4 0 .775.163t.65.437L23 12l-1.275.9q-.5.35-1.125.338t-1.175-.313L12.75 9.2L10 9l-.1 1.5l2.4.175l2.175 1.25q.475.25.588.688t-.038.862t-.562.7t-1.013.225zm-4.6 7.2L2.7 19.05l4.75-1.25q1.8-.475 3.825-.888t3.7-.412q1.875 0 3.488.75t3.187 2.025L20.3 20.75q-1.275-1.075-2.637-1.662t-2.688-.588q-1.6 0-3.525.413t-3.475.812z"
+        />
+      </>
+    ),
+  },
 };
 function CategoryArt({ id }: { id: string }) {
+  const art = illustrations[id];
+  if (!art) return null;
   return (
-    <svg aria-hidden="true" viewBox="0 0 84 56" className="mb-1 h-14 w-[84px]">
-      <ellipse cx="46" cy="29" rx="33" ry="21" fill="#e1eadc" transform="rotate(-16 46 29)" />
-      <circle cx="23" cy="20" r="13" fill="#edd3a0" />
-      <path
-        d={illustrations[id]}
-        transform="translate(14)"
-        stroke="currentColor"
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg aria-hidden="true" viewBox={art.viewBox} className="mb-2 h-14 w-14">
+      {art.body}
     </svg>
   );
 }

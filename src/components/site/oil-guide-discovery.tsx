@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, Droplets, Hand, Leaf, Search, Waves } from "lucide-react";
+import { ArrowLeft, BookOpen, Droplets, Hand, Leaf, Search, Waves } from "@/components/site/icons";
 import type {
   GuideArea,
   GuideCategory,

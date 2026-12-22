@@ -1,5 +1,5 @@
 import { Link, type ErrorComponentProps } from "@tanstack/react-router";
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "@/components/site/icons";
 import { buttonGhost, buttonPrimary, pageTitle } from "@/components/site/ui";
 
 /**

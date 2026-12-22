@@ -95,7 +95,7 @@ export function browserLabViteOptions(root, lab) {
       noDiscovery: true,
       // React/TanStack are managed by their existing Vite plugins; do not
       // prebundle excluded framework entrypoints or create a second React.
-      include: ["@radix-ui/react-dialog", "lucide-react", "zod", "zustand", "zustand/middleware"],
+      include: ["@radix-ui/react-dialog", "zod", "zustand", "zustand/middleware"],
     },
     server: {
       host: "127.0.0.1",

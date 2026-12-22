@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
-import { Minus, Plus, ShoppingBag, X } from "lucide-react";
+import { Minus, Plus, ShoppingBag, X } from "@/components/site/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CartSnapshot } from "@/lib/commerce-types";
 import { createLatestGate, CART_READ_FAILED } from "@/lib/cart-ui-rules";

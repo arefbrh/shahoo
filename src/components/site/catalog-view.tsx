@@ -1,5 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import { SlidersHorizontal, X, Sparkles, Percent, PackageCheck, Flame } from "lucide-react";
+import {
+  SlidersHorizontal,
+  X,
+  Sparkles,
+  Percent,
+  PackageCheck,
+  Flame,
+} from "@/components/site/icons";
 import { useState } from "react";
 import { formatTomanFromIrr, toPersianNum } from "@/lib/format";
 import type { CatalogQuery, CategoryCard, ProductCard } from "@/lib/store-types";

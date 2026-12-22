@@ -1,5 +1,25 @@
+import { Mail, MapPin, MessageCircle, Phone } from "@/components/site/icons";
 import { contactRows } from "@/lib/public-profile";
 import type { StoreProfile } from "@/lib/store-types";
+
+const contactIcons = {
+  phone: Phone,
+  email: Mail,
+  address: MapPin,
+  whatsapp: MessageCircle,
+  instagram: MessageCircle,
+  telegram: MessageCircle,
+};
+
+function ContactText({ row }: { row: ReturnType<typeof contactRows>[number] }) {
+  const Icon = contactIcons[row.key];
+  return (
+    <>
+      <Icon className="me-2 inline h-4 w-4 align-[-3px]" />
+      {row.label}: {row.text}
+    </>
+  );
+}
 
 export function ContactLines({
   profile,
@@ -22,11 +42,11 @@ export function ContactLines({
         <li key={row.key}>
           {row.href ? (
             <a href={row.href} className="hover:text-gold-soft">
-              {row.label}: {row.text}
+              <ContactText row={row} />
             </a>
           ) : (
             <span>
-              {row.label}: {row.text}
+              <ContactText row={row} />
             </span>
           )}
         </li>

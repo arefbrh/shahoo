@@ -1,3 +1,4 @@
+import { Star } from "@/components/site/icons";
 import { onlineReturnsEnabled } from "@/lib/order-flow";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -633,7 +634,12 @@ export function AdminReviews() {
         {rows.map((row) => (
           <li key={row.id} className={`${panelClass} space-y-2 p-4 text-sm`}>
             <p className="font-bold text-forest">
-              {row.productName} · {row.authorName} · {"★".repeat(row.rating)}
+              {row.productName} · {row.authorName} ·
+              <span role="img" aria-label={`امتیاز ${row.rating} از ۵`} className="inline-flex">
+                {Array.from({ length: row.rating }, (_, index) => (
+                  <Star key={index} className="h-4 w-4 text-gold" />
+                ))}
+              </span>
               {row.verifiedPurchase ? " · خرید تأییدشده" : ""}
             </p>
             <p className="whitespace-pre-line">{row.body}</p>

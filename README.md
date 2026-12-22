@@ -1,5 +1,5 @@
 <div align="center" dir="rtl">
-  <img src="public/assets/brand/shahoo-logo-primary.webp" alt="نشان شاهو" width="190">
+  <img src="public/assets/brand/shahoo-logo-primary-h640.webp" alt="نشان شاهو" width="190">
   <h1>شاهو · SHAHOO</h1>
   <p>فروشگاه فارسی و راست‌چین محصولات طبیعی و ارگانیک</p>
   <p>

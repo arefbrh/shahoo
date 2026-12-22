@@ -2,6 +2,10 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-22 — New logos and icons
+
+- Replaced the logos, app icons, social image and UI icons with transparent redrawn artwork and a custom icon set; removed `lucide-react`, unused brand images and the old source photographs.
+
 ## 2026-12-22 — Storefront and catalog visibility (T25)
 
 - Removed the paused guide from product editing, public product details, banners, the CMS page list and new demo pages. Preserved historical metadata on edit and blocked the older product finder endpoint. The old hosted build has a separate route-level block.

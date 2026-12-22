@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/site/icons";
 import { useState } from "react";
 import { panelClass } from "./ui";
 

@@ -1,3 +1,4 @@
+import { ArrowLeft } from "@/components/site/icons";
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import type { AccountView } from "@/lib/session-types";
@@ -438,7 +439,9 @@ function SignedIn({
                           {formatTomanFromIrr(order.totalIrr)}
                         </span>
                       </span>
-                      <span className="mt-2 block text-xs text-forest">مشاهده جزئیات سفارش ←</span>
+                      <span className="mt-2 block text-xs text-forest">
+                        مشاهده جزئیات سفارش <ArrowLeft className="inline h-4 w-4 align-[-3px]" />
+                      </span>
                     </Link>
                   </li>
                 ))}

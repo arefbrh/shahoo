@@ -1,5 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/components/site/icons";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AdminSession } from "@/lib/session-types";
 import { logoutAdminFn } from "@/server/auth/api";
