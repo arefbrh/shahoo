@@ -6,10 +6,8 @@ interface HeaderEvent {
 }
 
 /**
- * Adds the security headers to every response. A fresh CSP nonce is created
- * here and handed to the app on the request (CSP_NONCE_HEADER, overwriting any
- * client value) so the SSR bootstrap scripts carry the same nonce as the header,
- * whatever the response status (T07).
+ * Adds security headers to every response. Search indexing is intentionally
+ * disabled during the pre-SEO preparation period (TBD: remove after SEO launch).
  */
 export default async function securityHeaderMiddleware(
   event: HeaderEvent,
@@ -31,6 +29,11 @@ export default async function securityHeaderMiddleware(
   )) {
     if (key === "Content-Security-Policy" || !headers.has(key)) headers.set(key, value);
   }
+
+  // Defense-in-depth: tell compliant crawlers not to index or retain snippets.
+  // robots.txt separately asks crawlers not to fetch site URLs at all.
+  headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+
   return new Response(result.body, {
     status: result.status,
     statusText: result.statusText,
