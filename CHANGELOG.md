@@ -2,6 +2,10 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-24 — Products without a stock row stay visible
+
+- The storefront lists and opens a product even if a variant has no inventory row, and shows it as out of stock. Cart and checkout rules are unchanged.
+
 ## 2026-12-22 — New logos and icons
 
 - Replaced the logos, app icons, social image and UI icons with transparent redrawn artwork and a custom icon set; removed `lucide-react`, unused brand images and the old source photographs.
