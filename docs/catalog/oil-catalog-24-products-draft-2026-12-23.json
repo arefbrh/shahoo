@@ -10,7 +10,7 @@
     "rounding": "After discount, round downward to the greatest whole-toman price ending in 8 (e.g. 633000 -> 628000; 700000 -> 698000).",
     "formula": "floor((discountedPriceToman - 8) / 10) * 10 + 8"
   },
-  "publicationPolicy": "All records are drafts. No customer-facing publication or recommendation is implied. Images intentionally empty. Encyclopedia mappings remain pending and require identity confirmation.",
+  "publicationPolicy": "All 24 parent products remain draft and invisible to the public storefront. Their 72 variants are active so each draft product is ready for catalog validation; no stock is available. Images intentionally empty. Encyclopedia mappings remain pending and require identity confirmation.",
   "count": {
     "products": 24,
     "variants": 72
@@ -32,21 +32,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 285000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-001-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 548000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-001-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1098000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -66,21 +66,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 295000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-002-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 568000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-002-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1138000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -100,21 +100,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 325000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-003-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 628000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-003-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1258000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -134,21 +134,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 245000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-004-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 468000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-004-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 948000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -168,21 +168,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 275000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-005-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 528000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-005-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1058000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -202,21 +202,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 395000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-006-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 758000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-006-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1528000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -236,21 +236,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 345000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-007-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 668000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-007-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1338000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -270,21 +270,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 295000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-008-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 568000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-008-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1138000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -304,21 +304,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 315000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-009-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 608000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-009-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1218000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -338,21 +338,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 298000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-010-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 578000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-010-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1148000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -372,21 +372,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 298000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-011-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 578000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-011-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1148000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -406,21 +406,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 255000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-012-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 488000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-012-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 988000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -440,21 +440,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 325000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-013-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 628000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-013-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1258000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -474,21 +474,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 415000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-014-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 798000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-014-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1608000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -508,21 +508,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 265000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-015-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 508000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-015-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1028000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -542,21 +542,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 295000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-016-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 568000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-016-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1138000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -576,21 +576,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 325000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-017-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 628000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-017-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1258000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -610,21 +610,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 215000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-018-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 408000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-018-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 828000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -644,21 +644,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 295000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-019-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 568000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-019-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1138000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -678,21 +678,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 275000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-020-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 528000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-020-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1058000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -712,21 +712,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 225000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-021-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 428000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-021-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 868000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -746,21 +746,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 245000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-022-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 468000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-022-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 948000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -780,21 +780,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 325000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-023-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 628000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-023-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1258000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     },
@@ -814,21 +814,21 @@
           "label": "۳۰ میلی‌لیتر",
           "amountMl": 30,
           "priceToman": 285000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-024-060",
           "label": "۶۰ میلی‌لیتر",
           "amountMl": 60,
           "priceToman": 548000,
-          "status": "draft"
+          "status": "active"
         },
         {
           "sku": "SHO-024-120",
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 1098000,
-          "status": "draft"
+          "status": "active"
         }
       ]
     }
