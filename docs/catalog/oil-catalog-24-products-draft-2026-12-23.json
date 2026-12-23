@@ -1,0 +1,836 @@
+{
+  "schemaVersion": "1.0",
+  "createdAt": "2026-12-23",
+  "source": "SHAHOO Oil Encyclopedia v4.1 Research Partial",
+  "currency": "IRR",
+  "displayedUnit": "Toman",
+  "pricing": {
+    "baseVolumeMl": 30,
+    "largerVolumeDiscountPercent": 3,
+    "rounding": "After discount, round downward to the greatest whole-toman price ending in 8 (e.g. 633000 -> 628000; 700000 -> 698000).",
+    "formula": "floor((discountedPriceToman - 8) / 10) * 10 + 8"
+  },
+  "publicationPolicy": "All records are drafts. No customer-facing publication or recommendation is implied. Images intentionally empty. Encyclopedia mappings remain pending and require identity confirmation.",
+  "count": {
+    "products": 24,
+    "variants": 72
+  },
+  "products": [
+    {
+      "sku": "SHO-001",
+      "slug": "oil-black-seed",
+      "name": "روغن سیاهدانه شاهو",
+      "basePriceToman": 285000,
+      "encyclopediaOilId": "OIL-008",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact oil profile; expert safety review required.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-001-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 285000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-001-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 548000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-001-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1098000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-002",
+      "slug": "oil-castor",
+      "name": "روغن کرچک شاهو",
+      "basePriceToman": 295000,
+      "encyclopediaOilId": "OIL-007",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Castor fixed oil; no oral or mucosal use copy; safety review required.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-002-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 295000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-002-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 568000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-002-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1138000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-003",
+      "slug": "oil-hazelnut",
+      "name": "روغن فندق شاهو",
+      "basePriceToman": 325000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact encyclopedia identity; supplier botanical identity needed.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-003-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 325000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-003-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 628000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-003-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1258000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-004",
+      "slug": "oil-coconut",
+      "name": "روغن نارگیل شاهو",
+      "basePriceToman": 245000,
+      "encyclopediaOilId": "OIL-001",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact profile; verify product identity and production details.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-004-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 245000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-004-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 468000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-004-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 948000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-005",
+      "slug": "oil-rosemary",
+      "name": "روغن رزماری شاهو",
+      "basePriceToman": 275000,
+      "encyclopediaOilId": "OIL-016",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Encyclopedia record is rosemary essential oil, not fixed oil; confirm product type.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-005-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 275000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-005-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 528000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-005-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1058000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-006",
+      "slug": "oil-argan",
+      "name": "روغن آرگان شاهو",
+      "basePriceToman": 395000,
+      "encyclopediaOilId": "OIL-002",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact profile; verify product identity and production details.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-006-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 395000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-006-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 758000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-006-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1528000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-007",
+      "slug": "oil-sweet-almond",
+      "name": "روغن بادام شیرین شاهو",
+      "basePriceToman": 345000,
+      "encyclopediaOilId": "OIL-004",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact profile; verify product identity and production details.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-007-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 345000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-007-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 668000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-007-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1338000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-008",
+      "slug": "oil-bitter-almond",
+      "name": "روغن بادام تلخ شاهو",
+      "basePriceToman": 295000,
+      "encyclopediaOilId": "OIL-005",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Fixed oil must be distinguished from essential oil; composition and safety not confirmed.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-008-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 295000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-008-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 568000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-008-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1138000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-009",
+      "slug": "oil-pomegranate-seed",
+      "name": "روغن هسته انار شاهو",
+      "basePriceToman": 315000,
+      "encyclopediaOilId": "OIL-040",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact profile; verify product identity and production details.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-009-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 315000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-009-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 608000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-009-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1218000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-010",
+      "slug": "oil-camel-hump",
+      "name": "روغن کوهان شتر شاهو",
+      "basePriceToman": 298000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact encyclopedia record; ingredient and species identity needed.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-010-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 298000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-010-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 578000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-010-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1148000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-011",
+      "slug": "oil-ostrich",
+      "name": "روغن شترمرغ شاهو",
+      "basePriceToman": 298000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact encyclopedia record; animal-derived product identity and specifications needed.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-011-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 298000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-011-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 578000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-011-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1148000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-012",
+      "slug": "oil-donkey-fat",
+      "name": "روغن پی-الاغ شاهو",
+      "basePriceToman": 255000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact encyclopedia record; animal-derived ingredient identity and specifications needed.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-012-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 255000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-012-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 488000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-012-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 988000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-013",
+      "slug": "oil-shea-butter",
+      "name": "روغن شی باتر شاهو",
+      "basePriceToman": 325000,
+      "encyclopediaOilId": "OIL-015",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact shea butter profile; verify product identity.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-013-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 325000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-013-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 628000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-013-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1258000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-014",
+      "slug": "oil-kondosh",
+      "name": "روغن کندوش شاهو",
+      "basePriceToman": 415000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "Potentially toxic botanical identity unresolved; do not activate or provide usage instructions.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-014-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 415000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-014-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 798000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-014-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1608000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-015",
+      "slug": "oil-violet-sesame",
+      "name": "روغن بنفشه پایه کنجد شاهو",
+      "basePriceToman": 265000,
+      "encyclopediaOilId": "OIL-026",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Violet macerate in sesame base; composition and safety review required.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-015-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 265000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-015-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 508000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-015-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1028000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-016",
+      "slug": "oil-poppy-seed",
+      "name": "روغن بذر خشخاش شاهو",
+      "basePriceToman": 295000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact encyclopedia record; botanical identity and applicable requirements needed.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-016-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 295000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-016-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 568000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-016-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1138000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-017",
+      "slug": "oil-tea-tree",
+      "name": "روغن درخت چای شاهو",
+      "basePriceToman": 325000,
+      "encyclopediaOilId": "OIL-018",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Tea tree essential oil; no oral use copy; product form and safety review required.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-017-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 325000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-017-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 628000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-017-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1258000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-018",
+      "slug": "oil-lemon",
+      "name": "روغن لیمو شاهو",
+      "basePriceToman": 215000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact encyclopedia record; clarify whether fixed oil, essential oil, or infused oil.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-018-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 215000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-018-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 408000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-018-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 828000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-019",
+      "slug": "oil-walnut",
+      "name": "روغن گردو شاهو",
+      "basePriceToman": 295000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact oil record; verify botanical identity and extraction.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-019-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 295000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-019-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 568000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-019-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1138000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-020",
+      "slug": "oil-cedar",
+      "name": "روغن سدر شاهو",
+      "basePriceToman": 275000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "No exact oil record; clarify whether seed oil, leaf extract, or infused preparation.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-020-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 275000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-020-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 528000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-020-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1058000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-021",
+      "slug": "oil-wheat-germ",
+      "name": "روغن جوانه گندم شاهو",
+      "basePriceToman": 225000,
+      "encyclopediaOilId": "OIL-014",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact profile; verify product identity and production details.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-021-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 225000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-021-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 428000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-021-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 868000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-022",
+      "slug": "oil-saqqez",
+      "name": "روغن سقز شاهو",
+      "basePriceToman": 245000,
+      "encyclopediaOilId": null,
+      "encyclopediaMappingStatus": "unmapped",
+      "productStatus": "draft",
+      "publicationNote": "Resin identity and composition are unresolved; do not activate or provide usage instructions.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-022-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 245000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-022-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 468000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-022-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 948000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-023",
+      "slug": "oil-pumpkin-seed",
+      "name": "روغن تخم کدو شاهو",
+      "basePriceToman": 325000,
+      "encyclopediaOilId": "OIL-035",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Exact profile; verify product identity and production details.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-023-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 325000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-023-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 628000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-023-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1258000,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "sku": "SHO-024",
+      "slug": "oil-chamomile",
+      "name": "روغن بابونه شاهو",
+      "basePriceToman": 285000,
+      "encyclopediaOilId": "OIL-022",
+      "encyclopediaMappingStatus": "pending",
+      "productStatus": "draft",
+      "publicationNote": "Chamomile macerate profile; allergy and expert review required.",
+      "images": [],
+      "variants": [
+        {
+          "sku": "SHO-024-030",
+          "label": "۳۰ میلی‌لیتر",
+          "amountMl": 30,
+          "priceToman": 285000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-024-060",
+          "label": "۶۰ میلی‌لیتر",
+          "amountMl": 60,
+          "priceToman": 548000,
+          "status": "draft"
+        },
+        {
+          "sku": "SHO-024-120",
+          "label": "۱۲۰ میلی‌لیتر",
+          "amountMl": 120,
+          "priceToman": 1098000,
+          "status": "draft"
+        }
+      ]
+    }
+  ]
+}
