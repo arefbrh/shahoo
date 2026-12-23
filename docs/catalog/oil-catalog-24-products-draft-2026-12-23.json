@@ -10,10 +10,10 @@
     "rounding": "After discount, round downward to the greatest whole-toman price ending in 8 (e.g. 633000 -> 628000; 700000 -> 698000).",
     "formula": "floor((discountedPriceToman - 8) / 10) * 10 + 8"
   },
-  "publicationPolicy": "All 24 parent products remain draft and invisible to the public storefront. Their 72 variants are active so each draft product is ready for catalog validation; no stock is available. Images intentionally empty. Encyclopedia mappings remain pending and require identity confirmation.",
+  "publicationPolicy": "The 22 owner-confirmed catalog products remain draft and invisible to the public storefront. Their 66 variants are active so each draft product is ready for catalog validation; no stock is available. Images intentionally empty. Encyclopedia mappings remain pending and require identity confirmation. Kondosh (SHO-014) and saqqez (SHO-022) were removed from the catalog by owner decision.",
   "count": {
-    "products": 24,
-    "variants": 72
+    "products": 22,
+    "variants": 66
   },
   "products": [
     {
@@ -459,40 +459,6 @@
       ]
     },
     {
-      "sku": "SHO-014",
-      "slug": "oil-kondosh",
-      "name": "روغن کندوش شاهو",
-      "basePriceToman": 415000,
-      "encyclopediaOilId": null,
-      "encyclopediaMappingStatus": "unmapped",
-      "productStatus": "draft",
-      "publicationNote": "Potentially toxic botanical identity unresolved; do not activate or provide usage instructions.",
-      "images": [],
-      "variants": [
-        {
-          "sku": "SHO-014-030",
-          "label": "۳۰ میلی‌لیتر",
-          "amountMl": 30,
-          "priceToman": 415000,
-          "status": "active"
-        },
-        {
-          "sku": "SHO-014-060",
-          "label": "۶۰ میلی‌لیتر",
-          "amountMl": 60,
-          "priceToman": 798000,
-          "status": "active"
-        },
-        {
-          "sku": "SHO-014-120",
-          "label": "۱۲۰ میلی‌لیتر",
-          "amountMl": 120,
-          "priceToman": 1608000,
-          "status": "active"
-        }
-      ]
-    },
-    {
       "sku": "SHO-015",
       "slug": "oil-violet-sesame",
       "name": "روغن بنفشه پایه کنجد شاهو",
@@ -726,40 +692,6 @@
           "label": "۱۲۰ میلی‌لیتر",
           "amountMl": 120,
           "priceToman": 868000,
-          "status": "active"
-        }
-      ]
-    },
-    {
-      "sku": "SHO-022",
-      "slug": "oil-saqqez",
-      "name": "روغن سقز شاهو",
-      "basePriceToman": 245000,
-      "encyclopediaOilId": null,
-      "encyclopediaMappingStatus": "unmapped",
-      "productStatus": "draft",
-      "publicationNote": "Resin identity and composition are unresolved; do not activate or provide usage instructions.",
-      "images": [],
-      "variants": [
-        {
-          "sku": "SHO-022-030",
-          "label": "۳۰ میلی‌لیتر",
-          "amountMl": 30,
-          "priceToman": 245000,
-          "status": "active"
-        },
-        {
-          "sku": "SHO-022-060",
-          "label": "۶۰ میلی‌لیتر",
-          "amountMl": 60,
-          "priceToman": 468000,
-          "status": "active"
-        },
-        {
-          "sku": "SHO-022-120",
-          "label": "۱۲۰ میلی‌لیتر",
-          "amountMl": 120,
-          "priceToman": 948000,
           "status": "active"
         }
       ]
