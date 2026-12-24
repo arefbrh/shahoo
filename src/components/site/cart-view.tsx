@@ -182,8 +182,7 @@ export function CartView() {
       <p className={pageKicker}>SHAHOO</p>
       <h1 className={pageTitle}>سبد خرید</h1>
       <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
-        سبد روی پایگاه داده نگه داشته می‌شود. مهمان با یک نشست مرورگر، و مشتری واردشده با حساب خودش.
-        قیمت همین حالا از سرور خوانده می‌شود.
+        کالاهای انتخابی و قیمت روز آن‌ها.
       </p>
       {message ? (
         <p className="mt-4 text-sm font-bold text-forest" role={message.error ? "alert" : "status"}>
@@ -233,7 +232,7 @@ export function CartView() {
               void load();
             }}
           >
-            نمایش سبد سرور بدون انتقال سبد قدیمی (داده قدیمی حفظ می‌شود)
+            نمایش سبد فعلی (سبد قبلی حفظ می‌شود)
           </button>
         </div>
       ) : null}
@@ -307,8 +306,7 @@ export function CartView() {
                 <span className="tabular-nums">{formatTomanFromIrr(cart.subtotalIrr)}</span>
               </p>
               <p className="mt-2 text-xs leading-6 text-muted">
-                هزینه ارسال و کد تخفیف در تسویه حساب، دوباره روی سرور حساب می‌شود. پرداخت آنلاین
-                هنوز وصل نیست.
+                هزینه ارسال و کد تخفیف در تسویه حساب محاسبه می‌شود.
               </p>
               {unavailable ? (
                 <button

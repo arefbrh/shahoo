@@ -27,9 +27,7 @@ export function ReviewsPanel({
   return (
     <section className="mx-auto max-w-6xl px-4 pb-12">
       <h2 className="text-xl font-bold text-forest">نظر خریداران</h2>
-      <p className="mt-2 text-sm leading-7 text-muted">
-        فقط نظر تأییدشده نمایش داده می‌شود. امتیاز ساختگی ساخته نمی‌شود.
-      </p>
+      <p className="mt-2 text-sm leading-7 text-muted">فقط نظر تأییدشده نمایش داده می‌شود.</p>
       {reviews.length === 0 ? <p className="mt-4 text-sm">هنوز نظر تأییدشده‌ای نیست.</p> : null}
       <ul className="mt-4 space-y-3">
         {reviews.map((review) => (

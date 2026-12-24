@@ -174,7 +174,8 @@ export async function captureVerifiedPayment(
     amountIrr?: number;
   },
 ): Promise<CaptureResult> {
-  if (!input.provider.configured()) return { ok: false, message: "درگاه پرداخت وصل نیست." };
+  if (!input.provider.configured())
+    return { ok: false, message: "پرداخت آنلاین در حال حاضر ممکن نیست." };
   if (input.currency && input.currency !== PAYMENT_CURRENCY)
     return { ok: false, message: "واحد پول باید ریال باشد." };
   const [order] = await db.select().from(orders).where(eq(orders.id, input.orderId)).limit(1);
@@ -358,7 +359,7 @@ export async function captureVerifiedPayment(
   } catch (error) {
     if (error instanceof PaymentHalt) return error.result;
     if (error instanceof GatewayNotConnected)
-      return { ok: false, message: "درگاه پرداخت وصل نیست." };
+      return { ok: false, message: "پرداخت آنلاین در حال حاضر ممکن نیست." };
     const [again] = await db
       .select()
       .from(payments)

@@ -273,7 +273,7 @@ export function ProductView({
             intents.addPending) ? (
             <p role="alert" className="mt-3 text-sm leading-7 text-forest">
               {!intents.storageAvailable
-                ? "ذخیره‌سازی نشست مرورگر در دسترس نیست؛ افزودن برای جلوگیری از ثبت تکراری غیرفعال است. "
+                ? "مرورگر شما اجازه ذخیره‌سازی نمی‌دهد؛ افزودن به سبد ممکن نیست. "
                 : intents.addPending
                   ? "نتیجه افزودن قبلی ممکن است ثبت شده باشد. ابتدا سبد تازه را بررسی و تأیید کنید. "
                   : "یک تغییر سبد در انتظار بررسی است. "}

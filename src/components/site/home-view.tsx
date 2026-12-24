@@ -159,9 +159,7 @@ export function HomeView({ data }: { data: HomeData }) {
                 {section.body ? (
                   <p className="mt-2 max-w-xl text-sm leading-7 text-gold-soft">{section.body}</p>
                 ) : null}
-                <p className="mt-2 max-w-xl text-sm leading-7 text-gold-soft">
-                  {section.subtitle} تا اتصال سرویس پیامک، شماره موبایل در سایت ذخیره نمی‌شود.
-                </p>
+                <p className="mt-2 max-w-xl text-sm leading-7 text-gold-soft">{section.subtitle}</p>
               </div>
             </section>
           );
