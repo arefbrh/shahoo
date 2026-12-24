@@ -25,6 +25,9 @@ export function HomeView({ data }: { data: HomeData }) {
               subtitle={section.subtitle}
               body={section.body}
             >
+              {data.categories.length === 0 ? (
+                <p className={emptyNote}>هنوز دسته‌ای برای نمایش در این بخش وجود ندارد.</p>
+              ) : null}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {data.categories.map((category) => (
                   <a
@@ -126,6 +129,9 @@ export function HomeView({ data }: { data: HomeData }) {
               subtitle={section.subtitle}
               body={section.body}
             >
+              {data.articles.length === 0 ? (
+                <p className={emptyNote}>هنوز مقاله منتشرشده‌ای در مجله نیست.</p>
+              ) : null}
               <div className="grid gap-4 md:grid-cols-2">
                 {data.articles.map((article) => (
                   <Link
@@ -272,7 +278,7 @@ function Hero({
     setPaused(pausedRef.current);
   }
 
-  if (!banners.length) return null;
+  if (!banners.length) return <EmptyHero />;
   // The CMS allows more than three banners. The three lines represent the current
   // group; previous/next still reach every active banner in its CMS order.
   const indicators = carouselIndicatorTargets(banners.length, activeIndex);
@@ -448,6 +454,26 @@ function Hero({
             بعدی
           </button>
         </div>
+      </div>
+    </section>
+  );
+}
+
+const emptyNote = "rounded-3xl border border-line bg-paper p-5 text-sm leading-7 text-muted";
+
+function EmptyHero() {
+  return (
+    <section className="border-b border-gold/30 bg-cream">
+      <div className="mx-auto max-w-6xl px-4 py-10 text-center">
+        <img
+          {...brandImage("/assets/brand/shahoo-logo-primary.png", "hero")}
+          alt=""
+          className="mx-auto h-52 w-full object-contain sm:h-64"
+        />
+        <h1 className="mt-4 text-3xl font-bold text-forest">محصولات طبیعی شاهو</h1>
+        <Link to="/products" className={`${buttonGold} mt-4 py-2`}>
+          مشاهده محصولات
+        </Link>
       </div>
     </section>
   );

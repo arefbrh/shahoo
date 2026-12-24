@@ -1,4 +1,5 @@
 import { requireOilGuide } from "@/lib/oil-guide-access";
+import { menuOrDefault } from "@/lib/default-nav";
 import { isOilGuideLink } from "@/lib/site-link";
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -278,10 +279,10 @@ export const getShell = createServerFn({ method: "GET" }).handler(async (): Prom
     logos,
     layout,
     promo: publicPromo(promoRaw.text),
-    nav: headerLinks.filter((row) => !isOilGuideLink(row.href)).map(link),
+    nav: menuOrDefault(headerLinks.filter((row) => !isOilGuideLink(row.href)).map(link), "header"),
     footer: [
-      { title: "فروشگاه", links: footerShop },
-      { title: "راهنما", links: footerHelp },
+      { title: "فروشگاه", links: menuOrDefault(footerShop, "footer-shop") },
+      { title: "راهنما", links: menuOrDefault(footerHelp, "footer-help") },
     ],
     trustMarks,
     origin: requestOrigin(),
