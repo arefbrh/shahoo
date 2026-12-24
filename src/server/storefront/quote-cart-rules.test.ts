@@ -8,7 +8,7 @@ import { isLineSellable } from "@/lib/commerce-integrity";
 import { getDb } from "../db/client.ts";
 import { seedFoundation } from "../db/seed.ts";
 import { inventory, productCategories, productVariants, products } from "../db/schema.ts";
-import { quoteCartWithDb } from "./api.ts";
+import { loadCardsWithDb, quoteCartWithDb } from "./api.ts";
 
 type QuoteRow = Parameters<typeof isLineSellable>[0];
 
@@ -167,4 +167,14 @@ test("quoteCart rejects inactive and deleted categories without exposing databas
   const result = await invokeQuote([{ variantId: "quote-test-variant", quantity: 1 }]);
   assert.equal(result.lines.length, 1);
   assert.doesNotMatch(JSON.stringify(result), /select|relation|password|database/i);
+});
+
+test("a published product without a stock row is listed as out of stock, not hidden", async () => {
+  await prepareQuoteDatabase();
+  const db = await getDb();
+  await db.update(productVariants).set({ isDefault: true });
+  await db.delete(inventory).where(eq(inventory.variantId, "quote-test-variant"));
+  const card = (await loadCardsWithDb(db)).find((item) => item.id === "quote-test-product");
+  assert.ok(card, "product must stay listed");
+  assert.equal(card.inStock, false);
 });

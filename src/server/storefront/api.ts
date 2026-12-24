@@ -1,4 +1,5 @@
 import { requireOilGuide } from "@/lib/oil-guide-access";
+import { menuOrDefault } from "@/lib/default-nav";
 import { isOilGuideLink } from "@/lib/site-link";
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -168,8 +169,8 @@ function toCard(row: {
   };
 }
 
-async function loadCards() {
-  const db = await readyDb();
+/** A variant without a stock row is shown as out of stock, never hidden. */
+export async function loadCardsWithDb(db: Awaited<ReturnType<typeof getDb>>) {
   const rows = await db
     .select({
       id: products.id,
@@ -191,7 +192,7 @@ async function loadCards() {
       variantLabel: productVariants.label,
       priceIrr: productVariants.priceIrr,
       compareAtPriceIrr: productVariants.compareAtPriceIrr,
-      onHand: sql<number>`(${inventory.onHand} - ${inventory.reserved})`.mapWith(Number),
+      onHand: sql<number>`coalesce(${inventory.onHand} - ${inventory.reserved}, 0)`.mapWith(Number),
     })
     .from(products)
     .innerJoin(productCategories, eq(products.categoryId, productCategories.id))
@@ -199,7 +200,7 @@ async function loadCards() {
       productVariants,
       and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true)),
     )
-    .innerJoin(inventory, eq(inventory.variantId, productVariants.id))
+    .leftJoin(inventory, eq(inventory.variantId, productVariants.id))
     .where(
       and(
         eq(products.status, "published"),
@@ -278,10 +279,10 @@ export const getShell = createServerFn({ method: "GET" }).handler(async (): Prom
     logos,
     layout,
     promo: publicPromo(promoRaw.text),
-    nav: headerLinks.filter((row) => !isOilGuideLink(row.href)).map(link),
+    nav: menuOrDefault(headerLinks.filter((row) => !isOilGuideLink(row.href)).map(link), "header"),
     footer: [
-      { title: "فروشگاه", links: footerShop },
-      { title: "راهنما", links: footerHelp },
+      { title: "فروشگاه", links: menuOrDefault(footerShop, "footer-shop") },
+      { title: "راهنما", links: menuOrDefault(footerHelp, "footer-help") },
     ],
     trustMarks,
     origin: requestOrigin(),
@@ -338,7 +339,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
         .from(productCategories)
         .where(and(eq(productCategories.isActive, true), isNull(productCategories.deletedAt)))
         .orderBy(asc(productCategories.sortOrder)),
-      loadCards(),
+      loadCardsWithDb(db),
       db
         .select({
           slug: articles.slug,
@@ -467,7 +468,8 @@ export const listCatalog = createServerFn({ method: "GET" })
     };
   })
   .handler(async ({ data }) => {
-    const cards = (await loadCards()).filter((product) => {
+    const db = await readyDb();
+    const cards = (await loadCardsWithDb(db)).filter((product) => {
       if (data.category !== "all" && product.categorySlug !== data.category) return false;
       if (!passesMaxPrice(irrToToman(product.priceIrr), data.maxToman)) return false;
       if (data.organic && !product.isOrganic) return false;
@@ -489,7 +491,6 @@ export const listCatalog = createServerFn({ method: "GET" })
       }
       return true;
     });
-    const db = await readyDb();
     const ratings = new Map<string, RatingStats>();
     if (data.sort === "rating" && cards.length) {
       const rows = await db
@@ -564,10 +565,12 @@ export const getProduct = createServerFn({ method: "GET" })
         compareAtPriceIrr: productVariants.compareAtPriceIrr,
         isDefault: productVariants.isDefault,
         sortOrder: productVariants.sortOrder,
-        onHand: sql<number>`(${inventory.onHand} - ${inventory.reserved})`.mapWith(Number),
+        onHand: sql<number>`coalesce(${inventory.onHand} - ${inventory.reserved}, 0)`.mapWith(
+          Number,
+        ),
       })
       .from(productVariants)
-      .innerJoin(inventory, eq(inventory.variantId, productVariants.id))
+      .leftJoin(inventory, eq(inventory.variantId, productVariants.id))
       .where(
         and(
           eq(productVariants.productId, product.id),
@@ -714,7 +717,7 @@ export const getArticle = createServerFn({ method: "GET" })
       .select({ productId: articleProducts.productId })
       .from(articleProducts)
       .where(eq(articleProducts.articleId, article.id));
-    const cards = await loadCards();
+    const cards = await loadCardsWithDb(db);
     const idSet = new Set(relatedIds.map((row) => row.productId));
     return {
       slug: article.slug,
