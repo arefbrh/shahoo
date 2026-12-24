@@ -42,7 +42,7 @@ export function createCartWriteGate() {
   };
 }
 
-export const CART_READ_FAILED = "سبد از سرور خوانده نشد. دوباره تلاش کنید.";
+export const CART_READ_FAILED = "سبد خوانده نشد. دوباره تلاش کنید.";
 export const CART_UPDATE_FAILED =
   "نتیجهٔ تغییر سبد مشخص نشد و ممکن است ثبت شده باشد. سبد دوباره بررسی می‌شود؛ می‌توانید همین تغییر را دوباره ثبت کنید.";
 

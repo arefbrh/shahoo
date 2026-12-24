@@ -65,7 +65,7 @@ function SignIn() {
           : `اگر ارسال برای این شماره مجاز باشد، کد تا ${toPersianNum(result.expiresInSec)} ثانیه معتبر است. در صورت دریافت کد، از همان استفاده کنید.`,
       );
     } catch {
-      setError("ارتباط با سرور برقرار نشد.");
+      setError("ارتباط برقرار نشد.");
     } finally {
       setPending(false);
     }
@@ -91,7 +91,7 @@ function SignIn() {
       await wishlistSync.migrate();
       window.location.assign("/account");
     } catch {
-      setError("ارتباط با سرور برقرار نشد.");
+      setError("ارتباط برقرار نشد.");
       setPending(false);
     }
   }
@@ -255,7 +255,7 @@ function SignedIn({
       setAgeGroup(result.ageGroup ?? "");
       setSaved(true);
     } catch {
-      setError("ارتباط با سرور برقرار نشد. دوباره تلاش کنید.");
+      setError("ارتباط برقرار نشد. دوباره تلاش کنید.");
     } finally {
       setPending(false);
     }
@@ -461,8 +461,7 @@ function SignedIn({
               تنظیمات حساب
             </h2>
             <p className="text-sm leading-7 text-muted">
-              ورود این حساب با کد یک‌بارمصرف و شماره موبایل انجام می‌شود. تنظیم امنیتی یا مدیریت
-              نشست دیگری در این نسخه پشتیبانی نمی‌شود.
+              ورود این حساب با کد یک‌بارمصرف و شماره موبایل انجام می‌شود.
             </p>
             {error ? (
               <p className="text-sm font-bold text-forest" role="alert">
@@ -489,8 +488,7 @@ function SignedIn({
               <ContactLines profile={contactProfile} className="mt-4 space-y-3 text-sm leading-7" />
             ) : null}
             <p className="mt-4 text-sm leading-7 text-muted">
-              راه‌های تماس فقط در صورت ثبت و تأیید فروشگاه نمایش داده می‌شوند. پشتیبانی آنلاین/تیکت
-              از حساب مشتری در دسترس نیست.
+              برای ارتباط با ما، صفحه تماس را ببینید.
             </p>
             <Link to="/contact" className={`mt-4 ${buttonGhost}`}>
               صفحه تماس با شاهو

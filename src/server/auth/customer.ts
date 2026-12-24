@@ -101,7 +101,7 @@ export async function requestCustomerOtp(rawMobile: string): Promise<OtpRequestR
     });
     return {
       ok: false,
-      message: "ارسال پیامک هنوز وصل نشده است. تا اتصال سامانه، ورود با کد ممکن نیست.",
+      message: "ورود با کد پیامکی در حال حاضر ممکن نیست.",
     };
   }
 

@@ -305,7 +305,7 @@ export function CheckoutView({ initial }: { initial: CheckoutContext }) {
         })
         .catch(() => {
           if (!cancelled && !staleRef.current)
-            setQuoteError("محاسبه مبلغ از سرور انجام نشد. دوباره تلاش کنید.");
+            setQuoteError("محاسبه مبلغ انجام نشد. دوباره تلاش کنید.");
         });
     }, 250);
     return () => {
@@ -803,7 +803,7 @@ export function CheckoutView({ initial }: { initial: CheckoutContext }) {
                   پرداخت آنلاین با {initial.onlinePayment.label}
                 </span>
                 <span className="mt-1 block text-muted">
-                  مبلغ نهایی فقط از سمت سرور محاسبه می‌شود و سپس به درگاه هدایت خواهید شد.
+                  پس از محاسبه مبلغ نهایی به درگاه هدایت می‌شوید.
                   {initial.onlinePayment.sandbox
                     ? " این درگاه آزمایشی است و پول واقعی جابه‌جا نمی‌شود."
                     : ""}
@@ -917,7 +917,7 @@ export function CheckoutView({ initial }: { initial: CheckoutContext }) {
             label="ارسال"
             value={
               initial.methods.length === 0
-                ? "تنظیم نشده"
+                ? "اعلام نشده"
                 : currentQuote
                   ? formatTomanFromIrr(currentQuote.shippingIrr)
                   : "در انتظار محاسبه"

@@ -2,6 +2,10 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-24 — Plain customer wording
+
+- Removed developer phrasing (server, database, not yet connected) from customer-facing storefront text and seed pages.
+
 ## 2026-12-24 — Empty content no longer removes parts of the storefront
 
 - Empty category and magazine sections on the homepage now show a Persian empty state.

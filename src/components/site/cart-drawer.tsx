@@ -257,7 +257,7 @@ export function CartDrawer({
             <div>
               <Dialog.Title className="text-xl font-bold text-forest">سبد خرید</Dialog.Title>
               <Dialog.Description className="mt-1 text-xs text-muted">
-                قیمت و موجودی از سرور بررسی می‌شوند.
+                قیمت و موجودی به‌روز است.
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -293,7 +293,7 @@ export function CartDrawer({
                     void load();
                   }}
                 >
-                  نمایش سبد سرور بدون انتقال سبد قدیمی (داده قدیمی حفظ می‌شود)
+                  نمایش سبد فعلی (سبد قبلی حفظ می‌شود)
                 </button>
               </div>
             ) : null}
