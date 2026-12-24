@@ -2,6 +2,16 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-24 — technical SEO for launch
+
+- Search indexing is now a switch: blocked unless `SEARCH_INDEXING=enabled`. When open, only the `APP_URL` host is indexable; admin, account, cart, checkout, API and payment URLs stay `noindex`. The static `public/robots.txt` is replaced by the dynamic route.
+- Category views have their own title, heading, canonical URL, breadcrumb data and sitemap entry; category pills are real links. Empty or unknown categories, search results and an empty magazine are `noindex`.
+- Structured data: `WebSite`, `ProductGroup` with one variant per size, `itemCondition`, category breadcrumbs.
+- Product titles carry buying intent; content pages have their own share tags and title fallbacks.
+- Sitemap has `lastmod` and skips products in hidden categories.
+- Vercel functions run in `fra1`, next to the Neon database.
+- Launch checklist: `docs/SEO.md`.
+
 ## 2026-12-24 — SEO basics
 
 - Products without SEO fields use their own name and short description.

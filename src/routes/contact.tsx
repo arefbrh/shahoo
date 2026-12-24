@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ContactForm } from "@/components/site/contact-form";
-import { canonicalLink } from "@/lib/seo";
+import { pageHead } from "@/lib/seo";
 import { getShell } from "@/server/storefront/api";
 import { getSeoOrigin } from "@/server/seo/api";
 
@@ -9,13 +9,13 @@ export const Route = createFileRoute("/contact")({
     const [shell, origin] = await Promise.all([getShell(), getSeoOrigin()]);
     return { shell, origin };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: "تماس با شاهو" },
-      { name: "description", content: "راه‌های ارتباط با فروشگاه شاهو." },
-    ],
-    links: canonicalLink(loaderData?.origin ?? "", "/contact"),
-  }),
+  head: ({ loaderData }) =>
+    pageHead({
+      origin: loaderData?.origin ?? "",
+      path: "/contact",
+      title: "تماس با شاهو",
+      description: "راه‌های ارتباط با فروشگاه شاهو.",
+    }),
   component: ContactRoute,
 });
 

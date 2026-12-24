@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ContentPage } from "@/components/site/content-page";
-import { canonicalLink, ROOT_PAGES } from "@/lib/seo";
+import { cmsHead, ROOT_PAGES } from "@/lib/seo";
 import { getPage } from "@/server/storefront/api";
 
 export const Route = createFileRoute("/pages/$pageSlug")({
@@ -11,13 +11,7 @@ export const Route = createFileRoute("/pages/$pageSlug")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: loaderData?.seoTitle || loaderData?.title || "شاهو" },
-      { name: "description", content: loaderData?.seoDescription ?? "" },
-    ],
-    links: loaderData ? canonicalLink(loaderData.origin, `/pages/${loaderData.slug}`) : [],
-  }),
+  head: ({ loaderData }) => cmsHead(loaderData, `/pages/${loaderData?.slug}`),
   component: CmsPageRoute,
 });
 

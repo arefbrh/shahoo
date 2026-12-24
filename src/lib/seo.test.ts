@@ -2,13 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   absoluteUrl,
+  catalogSeo,
+  cmsHead,
   isIndexablePath,
   jsonLd,
+  productGroupLd,
   productLd,
   productSeoText,
+  robotsHeader,
   robotsTxt,
   sitemapXml,
   socialMeta,
+  websiteLd,
 } from "./seo.ts";
 
 test("private and unsafe paths stay out of the sitemap", () => {
@@ -98,8 +103,80 @@ test("a product with empty SEO fields gets its own title and description", () =>
     seoDescription: "",
   };
   assert.deepEqual(productSeoText(product), {
-    title: "روغن الف | شاهو",
+    title: "قیمت و خرید روغن الف | شاهو",
     description: "توضیح الف",
   });
   assert.equal(productSeoText({ ...product, seoTitle: "عنوان" }).title, "عنوان");
+  assert.equal(
+    productSeoText({ ...product, name: "روغن الف شاهو" }).title,
+    "قیمت و خرید روغن الف شاهو",
+  );
+});
+
+test("indexing stays closed until the owner enables it", () => {
+  const url = { host: "shahoo.example", pathname: "/product/a" };
+  for (const value of [undefined, "", "1", "true"])
+    assert.match(robotsHeader({ SEARCH_INDEXING: value }, url) ?? "", /noindex/);
+  const env = { SEARCH_INDEXING: "enabled", APP_URL: "https://shahoo.example" };
+  assert.equal(robotsHeader(env, url), null);
+  assert.match(robotsHeader(env, { ...url, host: "shahoo.vercel.app" }) ?? "", /noindex/);
+  for (const pathname of ["/admin", "/account/orders", "/cart", "/api/health", "/payment/x"])
+    assert.match(robotsHeader(env, { ...url, pathname }) ?? "", /noindex/);
+});
+
+test("only stocked category views are indexable, filters point at the base page", () => {
+  const categories = [
+    { slug: "oils", name: "روغن‌ها", description: "" },
+    { slug: "empty", name: "خالی", description: "" },
+  ];
+  const input = { categories, stockedCategories: ["oils"], q: "" };
+  assert.equal(catalogSeo({ ...input, category: "all" }).path, "/products");
+  const oils = catalogSeo({ ...input, category: "oils" });
+  assert.equal(oils.path, "/products?category=oils");
+  assert.equal(oils.heading, "روغن‌ها");
+  for (const category of ["empty", "unknown"]) {
+    const seo = catalogSeo({ ...input, category });
+    assert.equal(seo.indexable, false);
+    assert.equal(seo.path, null);
+  }
+  assert.equal(catalogSeo({ ...input, category: "all", q: "x" }).indexable, false);
+});
+
+test("sizes are described as variants of one product, each with its own URL", () => {
+  const data = productGroupLd({
+    origin: "https://shop.example",
+    name: "روغن",
+    description: "d",
+    slug: "a",
+    groupId: "p1",
+    imageUrl: "",
+    variants: [
+      { sku: "A-30", label: "۳۰", priceIrr: 10, inStock: false },
+      { sku: "A-60", label: "۶۰", priceIrr: 20, inStock: true },
+    ],
+  });
+  assert.equal(data.hasVariant.length, 2);
+  assert.equal(data.hasVariant[0].offers.url, "https://shop.example/product/a?sku=A-30");
+  assert.equal(data.hasVariant[0].offers.availability, "https://schema.org/OutOfStock");
+  assert.equal(data.hasVariant[1].offers.price, "20");
+  assert.equal(JSON.stringify(data).includes("aggregateRating"), false);
+});
+
+test("sitemap dates, site name and content page fallbacks", () => {
+  const xml = sitemapXml("https://shop.example", [
+    { path: "/products?category=oils", lastmod: new Date("2026-05-06T10:00:00Z") },
+    "/",
+  ]);
+  assert.ok(
+    xml.includes(
+      "<loc>https://shop.example/products?category=oils</loc><lastmod>2026-05-06</lastmod>",
+    ),
+  );
+  assert.ok(xml.includes("<loc>https://shop.example/</loc></url>"));
+  assert.equal(websiteLd("https://shop.example").url, "https://shop.example/");
+  const head = cmsHead(
+    { origin: "https://shop.example", title: "الف", seoTitle: "", seoDescription: "" },
+    "/about",
+  );
+  assert.equal(head.meta[0] && "title" in head.meta[0] ? head.meta[0].title : "", "الف | شاهو");
 });

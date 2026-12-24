@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CatalogView } from "@/components/site/catalog-view";
-import { canonicalLink } from "@/lib/seo";
+import { JsonLd } from "@/components/site/json-ld";
+import { breadcrumbLd, canonicalLink, catalogSeo, socialMeta } from "@/lib/seo";
 import { listCatalog } from "@/server/storefront/api";
 import { getSeoOrigin } from "@/server/seo/api";
 
@@ -60,17 +61,49 @@ export const Route = createFileRoute("/products")({
     ]);
     return { ...data, origin };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: "محصولات شاهو" },
-      { name: "description", content: "روغن‌های گیاهی شاهو در حجم‌های ۳۰، ۶۰ و ۱۲۰ میلی‌لیتر." },
-    ],
-    links: canonicalLink(loaderData?.origin ?? "", "/products"),
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [{ title: "محصولات شاهو" }] };
+    const seo = catalogSeo({ ...loaderData, ...loaderData.query });
+    return {
+      meta: [
+        { title: seo.title },
+        { name: "description", content: seo.description },
+        // Links on the page should still be followed, unlike private pages.
+        ...(seo.indexable ? [] : [{ name: "robots", content: "noindex, follow" }]),
+        ...socialMeta({
+          origin: loaderData.origin,
+          path: seo.path ?? undefined,
+          title: seo.title,
+          description: seo.description,
+        }),
+      ],
+      links: seo.path ? canonicalLink(loaderData.origin, seo.path) : [],
+    };
+  },
   component: ProductsPage,
 });
 
 function ProductsPage() {
   const data = Route.useLoaderData();
-  return <CatalogView products={data.products} categories={data.categories} query={data.query} />;
+  const seo = catalogSeo({ ...data, ...data.query });
+  return (
+    <>
+      {data.query.category !== "all" && seo.path ? (
+        <JsonLd
+          data={breadcrumbLd(data.origin, [
+            { name: "شاهو", path: "/" },
+            { name: "محصولات", path: "/products" },
+            { name: seo.heading, path: seo.path },
+          ])}
+        />
+      ) : null}
+      <CatalogView
+        products={data.products}
+        categories={data.categories}
+        query={data.query}
+        heading={seo.heading}
+        intro={seo.intro}
+      />
+    </>
+  );
 }

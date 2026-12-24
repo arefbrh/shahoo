@@ -33,6 +33,72 @@ export const ROOT_PAGES = new Set([
 export const STORE_DESCRIPTION =
   "فروشگاه محصولات طبیعی شاهو؛ روغن‌های گیاهی در حجم‌های ۳۰، ۶۰ و ۱۲۰ میلی‌لیتر.";
 
+/** Search engines stay blocked until the owner sets SEARCH_INDEXING=enabled and redeploys. */
+export function searchIndexingEnabled(env: Record<string, string | undefined>): boolean {
+  return env.SEARCH_INDEXING?.trim().toLowerCase() === "enabled";
+}
+
+/**
+ * X-Robots-Tag value for one response, or null when the URL may be indexed. A host other
+ * than APP_URL (for example a *.vercel.app alias) is never indexed: it would duplicate the shop.
+ */
+export function robotsHeader(
+  env: Record<string, string | undefined>,
+  url: { host: string; pathname: string },
+): string | null {
+  if (!searchIndexingEnabled(env)) return "noindex, nofollow, noarchive, nosnippet";
+  const canonical = publicOrigin(env.APP_URL ?? "");
+  if (canonical && new URL(canonical).host !== url.host)
+    return "noindex, nofollow, noarchive, nosnippet";
+  const path = url.pathname;
+  if (!isIndexablePath(path) || path.startsWith("/api/") || path.startsWith("/payment/"))
+    return "noindex, nofollow";
+  return null;
+}
+
+export const BLOCKED_ROBOTS_TXT = "User-agent: *\nDisallow: /\n";
+
+export function categoryPath(slug: string): string {
+  return `/products?category=${encodeURIComponent(slug)}`;
+}
+
+/** Title, description and indexing rule for the catalog and its category views. */
+export function catalogSeo(input: {
+  categories: Array<{ slug: string; name: string; description: string }>;
+  stockedCategories: string[];
+  category: string;
+  q: string;
+}): {
+  heading: string;
+  intro: string;
+  title: string;
+  description: string;
+  path: string | null;
+  indexable: boolean;
+} {
+  const base = {
+    heading: "فروشگاه محصولات شاهو",
+    intro: "روغن‌های گیاهی شاهو. تمامی قیمت‌ها به تومان است.",
+    title: "خرید روغن‌های گیاهی | فروشگاه شاهو",
+    description: "روغن‌های گیاهی شاهو در حجم‌های ۳۰، ۶۰ و ۱۲۰ میلی‌لیتر.",
+  };
+  const all = input.category === "all";
+  const category = all ? undefined : input.categories.find((c) => c.slug === input.category);
+  const stocked = category ? input.stockedCategories.includes(category.slug) : false;
+  // Search results and empty or unknown categories are not landing pages.
+  const indexable = !input.q && (all || stocked);
+  if (!category) return { ...base, path: indexable ? "/products" : null, indexable };
+  const description = category.description.trim();
+  return {
+    heading: category.name,
+    intro: description || "تمامی قیمت‌ها به تومان است.",
+    title: `خرید ${category.name} | شاهو`,
+    description: description || `فهرست و قیمت ${category.name} در فروشگاه شاهو.`,
+    path: indexable ? categoryPath(category.slug) : null,
+    indexable,
+  };
+}
+
 /** Title and description for a product whose SEO fields were left empty. */
 export function productSeoText(product: {
   name: string;
@@ -40,8 +106,9 @@ export function productSeoText(product: {
   seoTitle: string;
   seoDescription: string;
 }) {
+  const brand = product.name.includes("شاهو") ? "" : " | شاهو";
   return {
-    title: product.seoTitle.trim() || `${product.name} | شاهو`,
+    title: product.seoTitle.trim() || `قیمت و خرید ${product.name}${brand}`,
     description: product.seoDescription.trim() || product.shortDescription.trim(),
   };
 }
@@ -78,6 +145,38 @@ export function socialMeta(input: {
   return meta;
 }
 
+/** Head tags for a plain content page; an empty CMS field falls back to the page title. */
+export function pageHead(input: {
+  origin: string;
+  path: string;
+  title: string;
+  description: string;
+}) {
+  return {
+    meta: [
+      { title: input.title },
+      { name: "description", content: input.description },
+      ...socialMeta(input),
+    ],
+    links: canonicalLink(input.origin, input.path),
+  };
+}
+
+export function cmsHead(
+  page:
+    { origin: string; title: string; seoTitle: string; seoDescription: string } | null | undefined,
+  path: string,
+  missingTitle = "شاهو",
+) {
+  if (!page) return { meta: [{ title: missingTitle }] };
+  return pageHead({
+    origin: page.origin,
+    path,
+    title: page.seoTitle.trim() || `${page.title} | شاهو`,
+    description: page.seoDescription.trim() || STORE_DESCRIPTION,
+  });
+}
+
 export function escapeXml(value: string): string {
   const amp = "&" + "amp;";
   const lt = "&" + "lt;";
@@ -93,12 +192,24 @@ export function escapeXml(value: string): string {
   });
 }
 
-export function sitemapXml(origin: string, paths: string[]): string {
-  const locs = [...new Set(paths)]
-    .map((path) => absoluteUrl(origin, path))
-    .filter((loc): loc is string => loc !== null)
-    .sort();
-  const body = locs.map((loc) => `  <url><loc>${escapeXml(loc)}</loc></url>`).join("\n");
+export type SitemapEntry = { path: string; lastmod?: Date | null };
+
+export function sitemapXml(origin: string, entries: Array<string | SitemapEntry>): string {
+  const urls = new Map<string, string>();
+  for (const entry of entries) {
+    const { path, lastmod } = typeof entry === "string" ? { path: entry, lastmod: null } : entry;
+    const loc = absoluteUrl(origin, path);
+    if (!loc) continue;
+    const date =
+      lastmod && !Number.isNaN(lastmod.getTime())
+        ? `<lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>`
+        : "";
+    urls.set(loc, `  <url><loc>${escapeXml(loc)}</loc>${date}</url>`);
+  }
+  const body = [...urls.keys()]
+    .sort()
+    .map((loc) => urls.get(loc))
+    .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
@@ -140,9 +251,23 @@ export function organizationLd(input: { origin: string; name: string; descriptio
     "@context": "https://schema.org",
     "@type": "Organization",
     name: input.name,
+    alternateName: "SHAHOO",
     description: input.description,
     ...(url ? { url } : {}),
     ...(logo ? { logo } : {}),
+  };
+}
+
+/** Tells search engines which name to show for the site. */
+export function websiteLd(origin: string) {
+  const url = absoluteUrl(origin, "/");
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "شاهو",
+    alternateName: ["SHAHOO", "فروشگاه شاهو"],
+    inLanguage: "fa-IR",
+    ...(url ? { url } : {}),
   };
 }
 
@@ -162,6 +287,22 @@ export function breadcrumbLd(origin: string, items: Array<{ name: string; path: 
   };
 }
 
+function productImage(origin: string, imageUrl: string): string | null {
+  if (imageUrl.startsWith("https://")) return imageUrl;
+  return imageUrl.startsWith("/") ? absoluteUrl(origin, imageUrl) : null;
+}
+
+function offerLd(priceIrr: number, inStock: boolean, url: string | null) {
+  return {
+    "@type": "Offer",
+    priceCurrency: "IRR",
+    price: String(Math.trunc(priceIrr)),
+    availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+    ...(url ? { url } : {}),
+  };
+}
+
 export function productLd(input: {
   origin: string;
   name: string;
@@ -173,11 +314,7 @@ export function productLd(input: {
   imageUrl: string;
 }) {
   const url = absoluteUrl(input.origin, `/product/${input.slug}`);
-  const image = input.imageUrl.startsWith("https://")
-    ? input.imageUrl
-    : input.imageUrl.startsWith("/")
-      ? absoluteUrl(input.origin, input.imageUrl)
-      : null;
+  const image = productImage(input.origin, input.imageUrl);
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -186,13 +323,44 @@ export function productLd(input: {
     sku: input.sku,
     brand: { "@type": "Brand", name: "شاهو" },
     ...(image ? { image } : {}),
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "IRR",
-      price: String(Math.trunc(input.priceIrr)),
-      availability: input.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      ...(url ? { url } : {}),
-    },
+    offers: offerLd(input.priceIrr, input.inStock, url),
+  };
+}
+
+/** One product sold in several sizes: each size is a variant with its own SKU, price and URL. */
+export function productGroupLd(input: {
+  origin: string;
+  name: string;
+  description: string;
+  slug: string;
+  groupId: string;
+  imageUrl: string;
+  variants: Array<{ sku: string; label: string; priceIrr: number; inStock: boolean }>;
+}) {
+  const url = absoluteUrl(input.origin, `/product/${input.slug}`);
+  const image = productImage(input.origin, input.imageUrl);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProductGroup",
+    name: input.name,
+    description: input.description,
+    productGroupID: input.groupId,
+    brand: { "@type": "Brand", name: "شاهو" },
+    variesBy: "https://schema.org/size",
+    ...(url ? { url } : {}),
+    hasVariant: input.variants.map((variant) => ({
+      "@type": "Product",
+      name: `${input.name} ${variant.label}`,
+      description: input.description,
+      sku: variant.sku,
+      size: variant.label,
+      ...(image ? { image } : {}),
+      offers: offerLd(
+        variant.priceIrr,
+        variant.inStock,
+        url ? `${url}?sku=${encodeURIComponent(variant.sku)}` : null,
+      ),
+    })),
   };
 }
 

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeView } from "@/components/site/home-view";
 import { JsonLd } from "@/components/site/json-ld";
-import { canonicalLink, organizationLd, STORE_DESCRIPTION } from "@/lib/seo";
+import { canonicalLink, organizationLd, STORE_DESCRIPTION, websiteLd } from "@/lib/seo";
 import { getHome } from "@/server/storefront/api";
 import { getSeoOrigin } from "@/server/seo/api";
 
@@ -27,6 +27,7 @@ function HomePage() {
   const { data, origin } = Route.useLoaderData();
   return (
     <>
+      <JsonLd data={websiteLd(origin)} />
       <JsonLd
         data={organizationLd({
           origin,
