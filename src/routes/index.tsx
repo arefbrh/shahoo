@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeView } from "@/components/site/home-view";
 import { JsonLd } from "@/components/site/json-ld";
-import { canonicalLink, organizationLd } from "@/lib/seo";
+import { canonicalLink, organizationLd, STORE_DESCRIPTION } from "@/lib/seo";
 import { getHome } from "@/server/storefront/api";
 import { getSeoOrigin } from "@/server/seo/api";
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
       { title: "شاهو | محصولات طبیعی" },
       {
         name: "description",
-        content: "فروشگاه محصولات طبیعی شاهو؛ روغن پرس سرد، کره مغزیجات و گیاهان دست‌چین.",
+        content: STORE_DESCRIPTION,
       },
     ],
     links: canonicalLink(loaderData?.origin ?? "", "/"),
@@ -31,7 +31,7 @@ function HomePage() {
         data={organizationLd({
           origin,
           name: "شاهو",
-          description: "فروشگاه محصولات طبیعی شاهو؛ روغن پرس سرد، کره مغزیجات و گیاهان دست‌چین.",
+          description: STORE_DESCRIPTION,
         })}
       />
       <HomeView data={data} />

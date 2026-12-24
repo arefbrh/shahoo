@@ -19,6 +19,33 @@ export function absoluteUrl(origin: string, path: string): string | null {
   return `${base}${path}`;
 }
 
+/** CMS pages served at /{slug}; /pages/{slug} redirects there so each page has one URL. */
+export const ROOT_PAGES = new Set([
+  "about",
+  "contact",
+  "faq",
+  "shipping",
+  "returns",
+  "privacy",
+  "terms",
+]);
+
+export const STORE_DESCRIPTION =
+  "فروشگاه محصولات طبیعی شاهو؛ روغن‌های گیاهی در حجم‌های ۳۰، ۶۰ و ۱۲۰ میلی‌لیتر.";
+
+/** Title and description for a product whose SEO fields were left empty. */
+export function productSeoText(product: {
+  name: string;
+  shortDescription: string;
+  seoTitle: string;
+  seoDescription: string;
+}) {
+  return {
+    title: product.seoTitle.trim() || `${product.name} | شاهو`,
+    description: product.seoDescription.trim() || product.shortDescription.trim(),
+  };
+}
+
 export const DEFAULT_OG_IMAGE = "/og.jpg";
 
 /**

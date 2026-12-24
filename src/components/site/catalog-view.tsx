@@ -100,8 +100,7 @@ export function CatalogView({
           <p className={pageKicker}>SHAHOO SELECTION</p>
           <h1 className={pageTitle}>فروشگاه محصولات شاهو</h1>
           <p className="mt-2 max-w-xl text-sm leading-7 text-muted">
-            روغن‌های خالص فرابکر، کره‌های آجیلی طبیعی، مغزها و گیاهان دارویی منتخب. تمامی قیمت‌ها به
-            تومان است.
+            روغن‌های گیاهی شاهو. تمامی قیمت‌ها به تومان است.
           </p>
         </div>
 

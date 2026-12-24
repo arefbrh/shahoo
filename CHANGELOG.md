@@ -2,6 +2,12 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-24 — SEO basics
+
+- Products without SEO fields use their own name and short description.
+- `/pages/{slug}` redirects to the root page for built-in pages; an empty magazine leaves the sitemap.
+- Store meta descriptions and the catalog intro describe the oils actually sold.
+
 ## 2026-12-24 — Plain customer wording
 
 - Removed developer phrasing (server, database, not yet connected) from customer-facing storefront text and seed pages.

@@ -5,6 +5,7 @@ import {
   isIndexablePath,
   jsonLd,
   productLd,
+  productSeoText,
   robotsTxt,
   sitemapXml,
   socialMeta,
@@ -87,4 +88,18 @@ test("T20: share tags use absolute URLs and fall back to the default image", () 
     false,
     "never a relative og:image",
   );
+});
+
+test("a product with empty SEO fields gets its own title and description", () => {
+  const product = {
+    name: "روغن الف",
+    shortDescription: "توضیح الف",
+    seoTitle: "",
+    seoDescription: "",
+  };
+  assert.deepEqual(productSeoText(product), {
+    title: "روغن الف | شاهو",
+    description: "توضیح الف",
+  });
+  assert.equal(productSeoText({ ...product, seoTitle: "عنوان" }).title, "عنوان");
 });

@@ -1,11 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { ensureSeed } from "../db/seed";
+import { ROOT_PAGES } from "../../lib/seo.ts";
 import { articles, products, sitePages } from "../db/schema";
 
-const FIXED = ["/", "/products", "/magazine", "/contact"];
-// Only these CMS pages have dedicated root routes; other pages use /pages/$pageSlug.
-const ROOT_PAGES = new Set(["about", "contact", "shipping", "returns", "privacy", "terms"]);
+const FIXED = ["/", "/products", "/contact"];
 
 export async function publicPaths(): Promise<string[]> {
   await ensureSeed();
@@ -23,6 +22,8 @@ export async function publicPaths(): Promise<string[]> {
   ]);
   return [
     ...FIXED,
+    // An empty magazine is not worth indexing.
+    ...(articleRows.length ? ["/magazine"] : []),
     ...pageRows
       .filter((row) => row.slug.toLowerCase() !== "oil-guide")
       .map((row) => (ROOT_PAGES.has(row.slug) ? `/${row.slug}` : `/pages/${row.slug}`)),

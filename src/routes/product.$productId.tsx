@@ -4,7 +4,7 @@ import { ProductView } from "@/components/site/product-view";
 import { ProductFaq } from "@/components/site/product-faq";
 import { ReviewsPanel } from "@/components/site/reviews-panel";
 import { getProductReviewsFn } from "@/server/catalog/review-api";
-import { breadcrumbLd, canonicalLink, productLd, socialMeta } from "@/lib/seo";
+import { breadcrumbLd, canonicalLink, productLd, productSeoText, socialMeta } from "@/lib/seo";
 import type { VariantChoice } from "@/lib/store-types";
 import { getProduct, getProductFaqs } from "@/server/storefront/api";
 import { getSeoOrigin } from "@/server/seo/api";
@@ -25,16 +25,17 @@ export const Route = createFileRoute("/product/$productId")({
   head: ({ loaderData }) => {
     const product = loaderData?.product;
     const origin = loaderData?.origin ?? "";
+    const seo = product ? productSeoText(product) : null;
     return {
       meta: [
-        { title: product?.seoTitle || "محصول شاهو" },
-        { name: "description", content: product?.seoDescription || "" },
-        ...(product
+        { title: seo?.title ?? "محصول شاهو" },
+        { name: "description", content: seo?.description ?? "" },
+        ...(product && seo
           ? socialMeta({
               origin,
               path: `/product/${product.slug}`,
-              title: product.seoTitle || product.name,
-              description: product.seoDescription || product.shortDescription || "",
+              title: seo.title,
+              description: seo.description,
               image: product.imageUrl,
               type: "product",
             })

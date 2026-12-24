@@ -63,7 +63,7 @@ export const Route = createFileRoute("/products")({
   head: ({ loaderData }) => ({
     meta: [
       { title: "محصولات شاهو" },
-      { name: "description", content: "روغن پرس سرد، کره مغزیجات، آجیل و گیاهان شاهو." },
+      { name: "description", content: "روغن‌های گیاهی شاهو در حجم‌های ۳۰، ۶۰ و ۱۲۰ میلی‌لیتر." },
     ],
     links: canonicalLink(loaderData?.origin ?? "", "/products"),
   }),
