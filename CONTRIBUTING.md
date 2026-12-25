@@ -10,4 +10,4 @@
 
 ## گزارش مشکل
 
-نسخهٔ کد، محیط، گام‌های بازتولید و نتیجهٔ مورد انتظار را بنویسید. رمز، توکن، رشتهٔ اتصال یا دادهٔ مشتری را در Issue عمومی نگذارید. مشکل امنیتی را طبق [SECURITY.md](SECURITY.md) خصوصی گزارش کنید. [ثبت Issue](https://github.com/shahoo-workspace/shahoo/issues/new/choose)
+نسخهٔ کد، محیط، گام‌های بازتولید و نتیجهٔ مورد انتظار را بنویسید. رمز، توکن، رشتهٔ اتصال یا دادهٔ مشتری را در Issue عمومی نگذارید. مشکل امنیتی را طبق [SECURITY.md](SECURITY.md) خصوصی گزارش کنید. [ثبت Issue](https://github.com/arefbrh/shahoo/issues/new/choose)

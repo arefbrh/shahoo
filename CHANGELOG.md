@@ -7,6 +7,8 @@ Newest first. Older entries describe their own date; current state is in [docs/S
 - The 22 oil products carry the owner's usage and application texts (`docs/catalog/product-copy-2026-12-24.json`), applied to Production on 2026-12-24.
 - Left out: the violet oil nasal-drop instruction and its sinus claim. Added: a not-a-medicine note on every product and one extra safety line each on pumpkin seed and donkey fat.
 - Saving a product in admin keeps the line breaks of the full description, usage and storage fields.
+- The database pool names `sslmode=verify-full` explicitly, which ends the node-postgres warning without changing behaviour.
+- The repository moved to `arefbrh/shahoo`.
 
 ## 2026-12-24 — technical SEO for launch
 
