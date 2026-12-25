@@ -1,7 +1,7 @@
 import { ContactLines } from "@/components/site/contact-lines";
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { ContentPage } from "@/components/site/content-page";
-import { canonicalLink } from "@/lib/seo";
+import { cmsHead } from "@/lib/seo";
 import { getPage } from "@/server/storefront/api";
 
 const rootRoute = getRouteApi("__root__");
@@ -11,13 +11,7 @@ export const Route = createFileRoute("/returns")({
     const page = await getPage({ data: { slug: "returns" } });
     return page;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: loaderData?.seoTitle ?? "بازگشت کالا" },
-      { name: "description", content: loaderData?.seoDescription ?? "" },
-    ],
-    links: loaderData ? canonicalLink(loaderData.origin, `/${loaderData.slug}`) : [],
-  }),
+  head: ({ loaderData }) => cmsHead(loaderData, "/returns", "بازگشت کالا | شاهو"),
   component: ReturnsPage,
 });
 

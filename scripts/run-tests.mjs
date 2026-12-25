@@ -38,6 +38,7 @@ const applicationTests = [
   "src/lib/cms-rules.test.ts",
   "src/lib/default-nav.test.ts",
   "src/lib/seo.test.ts",
+  "src/lib/postgres-url.test.ts",
   "src/lib/completion-rules.test.ts",
   "src/lib/customer-profile.test.ts",
   "src/lib/customer-demographics.test.ts",

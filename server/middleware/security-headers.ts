@@ -1,3 +1,4 @@
+import { robotsHeader } from "../../src/lib/seo.ts";
 import { CSP_NONCE_HEADER, newCspNonce, securityHeaders } from "../../src/lib/security-headers.ts";
 
 interface HeaderEvent {
@@ -6,8 +7,8 @@ interface HeaderEvent {
 }
 
 /**
- * Adds security headers to every response. Search indexing is intentionally
- * disabled during the pre-SEO preparation period (TBD: remove after SEO launch).
+ * Adds security headers to every response. Search indexing stays off until the owner
+ * enables it with SEARCH_INDEXING (see robotsHeader).
  */
 export default async function securityHeaderMiddleware(
   event: HeaderEvent,
@@ -30,9 +31,8 @@ export default async function securityHeaderMiddleware(
     if (key === "Content-Security-Policy" || !headers.has(key)) headers.set(key, value);
   }
 
-  // Defense-in-depth: tell compliant crawlers not to index or retain snippets.
-  // robots.txt separately asks crawlers not to fetch site URLs at all.
-  headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+  const robots = robotsHeader(process.env, event.url);
+  if (robots) headers.set("X-Robots-Tag", robots);
 
   return new Response(result.body, {
     status: result.status,

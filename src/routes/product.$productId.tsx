@@ -4,7 +4,15 @@ import { ProductView } from "@/components/site/product-view";
 import { ProductFaq } from "@/components/site/product-faq";
 import { ReviewsPanel } from "@/components/site/reviews-panel";
 import { getProductReviewsFn } from "@/server/catalog/review-api";
-import { breadcrumbLd, canonicalLink, productLd, socialMeta } from "@/lib/seo";
+import {
+  breadcrumbLd,
+  canonicalLink,
+  categoryPath,
+  productGroupLd,
+  productLd,
+  productSeoText,
+  socialMeta,
+} from "@/lib/seo";
 import type { VariantChoice } from "@/lib/store-types";
 import { getProduct, getProductFaqs } from "@/server/storefront/api";
 import { getSeoOrigin } from "@/server/seo/api";
@@ -25,16 +33,17 @@ export const Route = createFileRoute("/product/$productId")({
   head: ({ loaderData }) => {
     const product = loaderData?.product;
     const origin = loaderData?.origin ?? "";
+    const seo = product ? productSeoText(product) : null;
     return {
       meta: [
-        { title: product?.seoTitle || "محصول شاهو" },
-        { name: "description", content: product?.seoDescription || "" },
-        ...(product
+        { title: seo?.title ?? "محصول شاهو" },
+        { name: "description", content: seo?.description ?? "" },
+        ...(product && seo
           ? socialMeta({
               origin,
               path: `/product/${product.slug}`,
-              title: product.seoTitle || product.name,
-              description: product.seoDescription || product.shortDescription || "",
+              title: seo.title,
+              description: seo.description,
               image: product.imageUrl,
               type: "product",
             })
@@ -58,16 +67,33 @@ function ProductPage() {
       <JsonLd
         data={breadcrumbLd(origin, [
           { name: "شاهو", path: "/" },
-          { name: product.categoryName, path: `/products` },
+          { name: product.categoryName, path: categoryPath(product.categorySlug) },
           { name: product.name, path: `/product/${product.slug}` },
         ])}
       />
-      {variant ? (
+      {product.variants.length > 1 ? (
+        <JsonLd
+          data={productGroupLd({
+            origin,
+            name: product.name,
+            description: productSeoText(product).description,
+            slug: product.slug,
+            groupId: product.id,
+            imageUrl: product.imageUrl,
+            variants: product.variants.map((item: VariantChoice) => ({
+              sku: item.sku,
+              label: item.label,
+              priceIrr: item.priceIrr,
+              inStock: item.onHand > 0,
+            })),
+          })}
+        />
+      ) : variant ? (
         <JsonLd
           data={productLd({
             origin,
             name: product.name,
-            description: product.seoDescription || product.shortDescription,
+            description: productSeoText(product).description,
             slug: product.slug,
             sku: variant.sku,
             priceIrr: variant.priceIrr,

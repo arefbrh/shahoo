@@ -2,6 +2,31 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-24 — product texts from the owner's label sheet
+
+- The 22 oil products carry the owner's usage and application texts (`docs/catalog/product-copy-2026-12-24.json`), applied to Production on 2026-12-24.
+- Left out: the violet oil nasal-drop instruction and its sinus claim. Added: a not-a-medicine note on every product and one extra safety line each on pumpkin seed and donkey fat.
+- Saving a product in admin keeps the line breaks of the full description, usage and storage fields.
+- The database pool names `sslmode=verify-full` explicitly, which ends the node-postgres warning without changing behaviour.
+- The repository moved to `arefbrh/shahoo`.
+- Product texts replaced with version 2 of the owner's label sheet (`docs/catalog/product-copy-2026-12-25.json`), applied to Production on 2026-12-25. By the owner's decision the not-a-medicine sentence is gone and the violet oil nasal use is listed with a doctor-advice condition.
+
+## 2026-12-24 — technical SEO for launch
+
+- Search indexing is now a switch: blocked unless `SEARCH_INDEXING=enabled`. When open, only the `APP_URL` host is indexable; admin, account, cart, checkout, API and payment URLs stay `noindex`. The static `public/robots.txt` is replaced by the dynamic route.
+- Category views have their own title, heading, canonical URL, breadcrumb data and sitemap entry; category pills are real links. Empty or unknown categories, search results and an empty magazine are `noindex`.
+- Structured data: `WebSite`, `ProductGroup` with one variant per size, `itemCondition`, category breadcrumbs.
+- Product titles carry buying intent; content pages have their own share tags and title fallbacks.
+- Sitemap has `lastmod` and skips products in hidden categories.
+- Vercel functions run in `fra1`, next to the Neon database.
+- Launch checklist: `docs/SEO.md`.
+
+## 2026-12-24 — SEO basics
+
+- Products without SEO fields use their own name and short description.
+- `/pages/{slug}` redirects to the root page for built-in pages; an empty magazine leaves the sitemap.
+- Store meta descriptions and the catalog intro describe the oils actually sold.
+
 ## 2026-12-24 — Plain customer wording
 
 - Removed developer phrasing (server, database, not yet connected) from customer-facing storefront text and seed pages.

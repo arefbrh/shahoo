@@ -2,7 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { type ReactNode } from "react";
 import { Shell } from "@/components/site/shell";
 import { getShell } from "@/server/storefront/api";
-import { socialMeta } from "@/lib/seo";
+import { socialMeta, STORE_DESCRIPTION } from "@/lib/seo";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -14,13 +14,13 @@ export const Route = createRootRoute({
       { title: "شاهو | محصولات طبیعی" },
       {
         name: "description",
-        content: "فروشگاه محصولات طبیعی شاهو؛ روغن پرس سرد، کره مغزیجات و گیاهان دست‌چین.",
+        content: STORE_DESCRIPTION,
       },
       { name: "theme-color", content: "#173D28" },
       ...socialMeta({
         origin: loaderData?.origin ?? "",
         title: "شاهو | محصولات طبیعی",
-        description: "فروشگاه محصولات طبیعی شاهو؛ روغن پرس سرد، کره مغزیجات و گیاهان دست‌چین.",
+        description: STORE_DESCRIPTION,
       }),
     ],
     links: [

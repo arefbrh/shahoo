@@ -6,7 +6,7 @@
     <a href="#امکانات">امکانات</a> ·
     <a href="#شروع-سریع">شروع سریع</a> ·
     <a href="#مستندات">مستندات</a> ·
-    <a href="https://github.com/shahoo-workspace/shahoo/issues">پیگیری کارها</a>
+    <a href="https://github.com/arefbrh/shahoo/issues">پیگیری کارها</a>
   </p>
 </div>
 
@@ -34,7 +34,7 @@ SHAHOO یک فروشگاه اینترنتی فارسی برای عرضهٔ مح�
 پیش‌نیاز: Node.js نسخهٔ ۲۲، npm و Git.
 
 ```sh
-git clone https://github.com/shahoo-workspace/shahoo.git
+git clone https://github.com/arefbrh/shahoo.git
 cd shahoo
 npm ci
 npm run dev

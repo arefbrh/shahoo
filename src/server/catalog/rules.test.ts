@@ -5,6 +5,7 @@ import {
   canPublish,
   chooseDefaultIndex,
   chooseSellableDefault,
+  cleanCatalogMultiline,
   normalizeSku,
   normalizeSlug,
   parseImageUrl,
@@ -77,4 +78,15 @@ test("checklist #18: rating sort ranks by a Bayesian average and puts unrated pr
     "unrated products go last",
   );
   assert.equal(ratingSortScore({ average: 4, count: 0 }), -1);
+});
+
+test("multi-line product text keeps its line breaks and stays safe", () => {
+  assert.equal(
+    cleanCatalogMultiline("  موارد مصرف:\r\n•  مو \r\n\r\n\r\n\r\n• پوست\t خشک  ", 2, 100),
+    "موارد مصرف:\n• مو\n\n• پوست خشک",
+  );
+  assert.equal(cleanCatalogMultiline("یک\n<b>دو</b>", 2, 100), null);
+  assert.equal(cleanCatalogMultiline("یک\u0007\nدو", 2, 100), null);
+  assert.equal(cleanCatalogMultiline("\n \n", 2, 100), null);
+  assert.equal(cleanCatalogMultiline("اول\nدوم", 2, 5), null);
 });

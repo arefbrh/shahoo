@@ -3,6 +3,7 @@ export {
   canPublish,
   chooseDefaultIndex,
   chooseSellableDefault,
+  cleanCatalogMultiline,
   cleanCatalogText,
   ICON_TYPES,
   normalizeSku,

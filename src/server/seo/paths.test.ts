@@ -23,6 +23,21 @@ test("publicPaths queries published CMS fixtures using their registered root/cus
       [`fixture-${slug}`, slug, "Synthetic page", "Synthetic content", slug !== "draft-only"],
     );
   }
+  for (const [slug, active] of [
+    ["shown", true],
+    ["hidden", false],
+    ["bare", true],
+  ] as const) {
+    await pg.query(
+      "insert into product_categories(id,slug,name,short_name,is_active) values($1,$1,$1,$1,$2)",
+      [`cat-${slug}`, active],
+    );
+    if (slug === "bare") continue;
+    await pg.query(
+      "insert into products(id,category_id,slug,sku,name,status) values($1,$2,$1,$1,$1,'published')",
+      [`prod-${slug}`, `cat-${slug}`],
+    );
+  }
   const { publicPaths } = await import("./paths.ts");
   const paths = await publicPaths();
   for (const slug of roots) {
@@ -30,6 +45,10 @@ test("publicPaths queries published CMS fixtures using their registered root/cus
     assert.ok(!paths.includes(`/pages/${slug}`));
   }
   assert.ok(paths.includes("/pages/release-example"));
+  assert.ok(paths.includes("/products?category=cat-shown"));
+  assert.ok(paths.includes("/product/prod-shown"));
+  assert.ok(!paths.some((path) => path.includes("cat-hidden") || path.includes("cat-bare")));
+  assert.ok(!paths.includes("/product/prod-hidden"));
   assert.ok(!paths.includes("/release-example"));
   assert.ok(!paths.some((path) => path.includes("draft-only")));
   const origin = "https://synthetic.invalid";

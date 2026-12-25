@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   SlidersHorizontal,
   X,
@@ -36,10 +36,14 @@ export function CatalogView({
   products,
   categories,
   query,
+  heading = "فروشگاه محصولات شاهو",
+  intro = "روغن‌های گیاهی شاهو. تمامی قیمت‌ها به تومان است.",
 }: {
   products: ProductCard[];
   categories: CategoryCard[];
   query: CatalogQuery;
+  heading?: string;
+  intro?: string;
 }) {
   const navigate = useNavigate();
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -98,11 +102,8 @@ export function CatalogView({
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className={pageKicker}>SHAHOO SELECTION</p>
-          <h1 className={pageTitle}>فروشگاه محصولات شاهو</h1>
-          <p className="mt-2 max-w-xl text-sm leading-7 text-muted">
-            روغن‌های خالص فرابکر، کره‌های آجیلی طبیعی، مغزها و گیاهان دارویی منتخب. تمامی قیمت‌ها به
-            تومان است.
-          </p>
+          <h1 className={pageTitle}>{heading}</h1>
+          <p className="mt-2 max-w-xl text-sm leading-7 text-muted">{intro}</p>
         </div>
 
         {hasActiveFilters ? (
@@ -117,22 +118,18 @@ export function CatalogView({
         ) : null}
       </header>
 
-      {/* Category Pills Slider */}
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <FilterButton
-          active={query.category === "all"}
-          onClick={() => setSearch({ category: "all" })}
-          label="همه محصولات"
-        />
+      {/* Category links: real anchors so search engines can reach each category. */}
+      <nav aria-label="دسته‌ها" className="mb-6 flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <CategoryLink active={query.category === "all"} label="همه محصولات" />
         {categories.map((category) => (
-          <FilterButton
+          <CategoryLink
             key={category.id}
+            slug={category.slug}
             active={query.category === category.slug}
-            onClick={() => setSearch({ category: category.slug })}
             label={category.shortName}
           />
         ))}
-      </div>
+      </nav>
 
       {/* Mobile Toggle Button */}
       <div className="mb-4 flex items-center justify-between lg:hidden">
@@ -318,19 +315,13 @@ export function CatalogView({
   );
 }
 
-function FilterButton({
-  active,
-  label,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  onClick: () => void;
-}) {
+function CategoryLink({ active, label, slug }: { active: boolean; label: string; slug?: string }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Link
+      to="/products"
+      // Keep the other filters while switching category.
+      search={(previous) => ({ ...previous, category: slug })}
+      aria-current={active ? "page" : undefined}
       className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
         active
           ? "border border-forest bg-forest text-ivory shadow-sm"
@@ -338,7 +329,7 @@ function FilterButton({
       }`}
     >
       {label}
-    </button>
+    </Link>
   );
 }
 

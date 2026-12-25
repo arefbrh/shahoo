@@ -1,6 +1,7 @@
 import { pendingMigrations } from "../../scripts/migration-plan.mjs";
 import { resolveDatabasePlan, validateProductionEnv } from "../server/env/runtime.ts";
 import { attachIdlePgPoolErrorHandler } from "./postgres-pool-errors.ts";
+import { pinSslMode } from "./postgres-url.ts";
 
 /** Which database backend is active. */
 export type DbSource = "neon" | "pglite";
@@ -105,7 +106,7 @@ export async function getPgPool(): Promise<import("pg").Pool> {
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
     const pool = new Pool({
-      connectionString: databaseUrl,
+      connectionString: pinSslMode(databaseUrl),
       max: 5,
       connectionTimeoutMillis: 10_000,
     });

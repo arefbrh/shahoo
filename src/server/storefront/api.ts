@@ -469,7 +469,8 @@ export const listCatalog = createServerFn({ method: "GET" })
   })
   .handler(async ({ data }) => {
     const db = await readyDb();
-    const cards = (await loadCardsWithDb(db)).filter((product) => {
+    const published = await loadCardsWithDb(db);
+    const cards = published.filter((product) => {
       if (data.category !== "all" && product.categorySlug !== data.category) return false;
       if (!passesMaxPrice(irrToToman(product.priceIrr), data.maxToman)) return false;
       if (data.organic && !product.isOrganic) return false;
@@ -529,7 +530,12 @@ export const listCatalog = createServerFn({ method: "GET" })
       .from(productCategories)
       .where(and(eq(productCategories.isActive, true), isNull(productCategories.deletedAt)))
       .orderBy(asc(productCategories.sortOrder));
-    return { products: cards, categories: categories.map(toCategory), query: data };
+    return {
+      products: cards,
+      categories: categories.map(toCategory),
+      stockedCategories: [...new Set(published.map((card) => card.categorySlug))],
+      query: data,
+    };
   });
 
 export const getProduct = createServerFn({ method: "GET" })

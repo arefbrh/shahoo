@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { toPersianNum } from "@/lib/format";
-import { canonicalLink } from "@/lib/seo";
+import { pageHead } from "@/lib/seo";
 import type { ArticleCard } from "@/lib/store-types";
 import { pageKicker, pageTitle } from "@/components/site/ui";
 import { listArticles } from "@/server/storefront/api";
@@ -11,13 +11,18 @@ export const Route = createFileRoute("/magazine/")({
     const [articles, origin] = await Promise.all([listArticles(), getSeoOrigin()]);
     return { articles, origin };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: "مجله شاهو" },
-      { name: "description", content: "یادداشت‌های کارگاه شاهو. این مطالب توصیه پزشکی نیستند." },
-    ],
-    links: canonicalLink(loaderData?.origin ?? "", "/magazine"),
-  }),
+  head: ({ loaderData }) => {
+    const head = pageHead({
+      origin: loaderData?.origin ?? "",
+      path: "/magazine",
+      title: "مجله شاهو",
+      description: "یادداشت‌های کارگاه شاهو. این مطالب توصیه پزشکی نیستند.",
+    });
+    // An empty magazine is not worth indexing.
+    return loaderData?.articles.length
+      ? head
+      : { ...head, meta: [...head.meta, { name: "robots", content: "noindex, follow" }] };
+  },
   component: MagazinePage,
 });
 

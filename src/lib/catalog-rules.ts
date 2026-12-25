@@ -45,6 +45,18 @@ export function cleanCatalogText(value: string, min: number, max: number): strin
   return text;
 }
 
+/** Like cleanCatalogText, but keeps line breaks for fields shown as lists. */
+export function cleanCatalogMultiline(value: string, min: number, max: number): string | null {
+  const lines = value.split(/\r\n?|\n/).map((line) => line.replace(/[^\S\r\n]+/g, " ").trim());
+  const text = lines
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (text.length < min || text.length > max) return null;
+  if (text.split("\n").some(hasUnsafeText)) return null;
+  return text;
+}
+
 export function parseToman(
   input: number,
 ): { ok: true; irr: number } | { ok: false; message: string } {
