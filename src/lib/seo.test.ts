@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  BLOCKED_ROBOTS_TXT,
   absoluteUrl,
   catalogSeo,
   cmsHead,
@@ -111,6 +112,14 @@ test("a product with empty SEO fields gets its own title and description", () =>
     productSeoText({ ...product, name: "روغن الف شاهو" }).title,
     "قیمت و خرید روغن الف شاهو",
   );
+});
+
+test("closed robots lets assistants read a shared link but keeps crawlers out", () => {
+  const [assistants, everyone] = BLOCKED_ROBOTS_TXT.split("\n\n");
+  assert.match(assistants, /User-agent: Claude-User/);
+  assert.match(assistants, /Allow: \//);
+  assert.match(assistants, /Disallow: \/admin/);
+  assert.equal(everyone, "User-agent: *\nDisallow: /\n");
 });
 
 test("indexing stays closed until the owner enables it", () => {

@@ -56,7 +56,28 @@ export function robotsHeader(
   return null;
 }
 
-export const BLOCKED_ROBOTS_TXT = "User-agent: *\nDisallow: /\n";
+const PRIVATE_PATHS = [
+  "/admin",
+  "/account",
+  "/cart",
+  "/checkout",
+  "/order",
+  "/search",
+  "/wishlist",
+];
+
+/** Fetchers that open a page only because a person asked an assistant about it. */
+const AI_ASSISTANT_AGENTS = ["ChatGPT-User", "Claude-User", "Perplexity-User", "MistralAI-User"];
+
+/** While indexing is closed, crawlers stay out but assistants may read a shared link. */
+export const BLOCKED_ROBOTS_TXT = `${[
+  ...AI_ASSISTANT_AGENTS.map((agent) => `User-agent: ${agent}`),
+  "Allow: /",
+  ...PRIVATE_PATHS.map((path) => `Disallow: ${path}`),
+  "",
+  "User-agent: *",
+  "Disallow: /",
+].join("\n")}\n`;
 
 export function categoryPath(slug: string): string {
   return `/products?category=${encodeURIComponent(slug)}`;
@@ -214,17 +235,7 @@ export function sitemapXml(origin: string, entries: Array<string | SitemapEntry>
 }
 
 export function robotsTxt(origin: string): string {
-  const lines = [
-    "User-agent: *",
-    "Allow: /",
-    "Disallow: /admin",
-    "Disallow: /account",
-    "Disallow: /cart",
-    "Disallow: /checkout",
-    "Disallow: /order",
-    "Disallow: /search",
-    "Disallow: /wishlist",
-  ];
+  const lines = ["User-agent: *", "Allow: /", ...PRIVATE_PATHS.map((path) => `Disallow: ${path}`)];
   const map = absoluteUrl(origin, "/sitemap.xml");
   if (map) lines.push(`Sitemap: ${map}`);
   return `${lines.join("\n")}\n`;
