@@ -20,6 +20,7 @@ import {
   applyStockDelta,
   canPublish,
   chooseSellableDefault,
+  cleanCatalogMultiline,
   cleanCatalogText,
   normalizeSku,
   normalizeSlug,
@@ -596,15 +597,15 @@ export function parseProduct(input: ProductInput):
     ? cleanCatalogText(input.shortDescription, 2, 400)
     : "";
   const fullDescription = input.fullDescription.trim()
-    ? cleanCatalogText(input.fullDescription, 2, 4000)
+    ? cleanCatalogMultiline(input.fullDescription, 2, 4000)
     : "";
   const origin = input.origin.trim() ? cleanCatalogText(input.origin, 2, 200) : "";
   const ingredients = input.ingredients.trim() ? cleanCatalogText(input.ingredients, 2, 500) : "";
   const usageInstructions = input.usageInstructions.trim()
-    ? cleanCatalogText(input.usageInstructions, 2, 1200)
+    ? cleanCatalogMultiline(input.usageInstructions, 2, 1200)
     : "";
   const storageInstructions = input.storageInstructions.trim()
-    ? cleanCatalogText(input.storageInstructions, 2, 800)
+    ? cleanCatalogMultiline(input.storageInstructions, 2, 800)
     : "";
   const seoTitle = input.seoTitle.trim() ? cleanCatalogText(input.seoTitle, 2, 120) : "";
   const seoDescription = input.seoDescription.trim()

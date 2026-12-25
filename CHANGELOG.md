@@ -2,6 +2,12 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-24 — product texts from the owner's label sheet
+
+- The 22 oil products carry the owner's usage and application texts (`docs/catalog/product-copy-2026-12-24.json`), applied to Production on 2026-12-24.
+- Left out: the violet oil nasal-drop instruction and its sinus claim. Added: a not-a-medicine note on every product and one extra safety line each on pumpkin seed and donkey fat.
+- Saving a product in admin keeps the line breaks of the full description, usage and storage fields.
+
 ## 2026-12-24 — technical SEO for launch
 
 - Search indexing is now a switch: blocked unless `SEARCH_INDEXING=enabled`. When open, only the `APP_URL` host is indexable; admin, account, cart, checkout, API and payment URLs stay `noindex`. The static `public/robots.txt` is replaced by the dynamic route.
