@@ -9,6 +9,7 @@ Newest first. Older entries describe their own date; current state is in [docs/S
 - Saving a product in admin keeps the line breaks of the full description, usage and storage fields.
 - The database pool names `sslmode=verify-full` explicitly, which ends the node-postgres warning without changing behaviour.
 - The repository moved to `arefbrh/shahoo`.
+- Product texts replaced with version 2 of the owner's label sheet (`docs/catalog/product-copy-2026-12-25.json`), applied to Production on 2026-12-25. By the owner's decision the not-a-medicine sentence is gone and the violet oil nasal use is listed with a doctor-advice condition.
 
 ## 2026-12-24 — technical SEO for launch
 
