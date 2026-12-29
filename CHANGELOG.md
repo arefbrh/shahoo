@@ -2,6 +2,11 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2026-12-29 — product photos for 18 oils
+
+- The storefront, product page and cart show the owner-approved bottle photos in `public/assets/products/` for 18 oils. An image attached in the admin desk still wins; no database change.
+- Camel hump, ostrich, donkey fat and shea butter keep the drawn mark until their labels are designed.
+
 ## 2026-12-24 — product texts from the owner's label sheet
 
 - The 22 oil products carry the owner's usage and application texts (`docs/catalog/product-copy-2026-12-24.json`), applied to Production on 2026-12-24.

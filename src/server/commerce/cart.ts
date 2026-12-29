@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { productImageUrl } from "../../lib/product-images.ts";
 import type { CartMutation, CartSnapshot } from "@/lib/commerce-types";
 import { cartSetDecision } from "../../lib/cart-concurrency.ts";
 import { combinedCartQuantity, isLineSellable } from "../../lib/commerce-integrity.ts";
@@ -287,7 +288,7 @@ export async function loadCart(db: AppDatabase, cartId: string): Promise<CartSna
         variantId: row.variantId,
         slug: row.slug,
         name: row.productName,
-        imageUrl: row.imageUrl ?? "",
+        imageUrl: productImageUrl(row.slug, row.imageUrl),
         label: row.label,
         quantity,
         unitPriceIrr: row.priceIrr,
