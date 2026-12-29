@@ -7,6 +7,8 @@ export const MAX_BACKING_IMAGE_BYTES = MAX_IMAGE_BYTES + MAX_DECODED_IMAGE_BYTES
 
 const LOCAL_IMAGE = /^\/media\/file\/[A-Za-z0-9_-]{8,80}$/;
 
+const BUNDLED_IMAGE = /^\/assets\/products\/[a-z0-9-]+\.webp$/;
+
 export function sniffImage(
   bytes: Uint8Array,
 ): { mime: string; ext: "jpg" | "png" | "gif" | "webp" } | null {
@@ -28,5 +30,5 @@ export function isLocalMediaUrl(url: string): boolean {
 }
 
 export function isShopImage(url: string): boolean {
-  return url.startsWith("https://") || isLocalMediaUrl(url);
+  return url.startsWith("https://") || isLocalMediaUrl(url) || BUNDLED_IMAGE.test(url);
 }

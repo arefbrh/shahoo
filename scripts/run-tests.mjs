@@ -52,6 +52,7 @@ const applicationTests = [
   "src/lib/cart-concurrency.test.ts",
   "src/lib/checkout-cart-safety.test.ts",
   "src/lib/home-carousel.test.ts",
+  "src/lib/product-images.test.ts",
   "src/components/site/cart-intents.test.ts",
   "src/components/site/cart-wiring.test.mjs",
   "src/components/site/account-wiring.test.mjs",

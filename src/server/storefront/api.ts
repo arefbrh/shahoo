@@ -34,6 +34,7 @@ import { passesMaxPrice } from "../catalog/rules";
 import { ratingSortScore, type RatingStats } from "@/lib/catalog-rules";
 import { publicPromo, storyIsConfigured } from "@/lib/public-profile";
 import { isLineSellable } from "@/lib/commerce-integrity";
+import { productImageUrl } from "@/lib/product-images";
 import { ensureSeed } from "../db/seed";
 import {
   articleCategories,
@@ -165,7 +166,7 @@ function toCard(row: {
     inStock: row.onHand > 0,
     variantId: row.variantId,
     variantLabel: row.variantLabel,
-    imageUrl: row.imageUrl ?? "",
+    imageUrl: productImageUrl(row.slug, row.imageUrl),
   };
 }
 
