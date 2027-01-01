@@ -1,4 +1,5 @@
 import { requireOilGuide } from "@/lib/oil-guide-access";
+import { ensureMagazineImport } from "../content/magazine-import.ts";
 import { coverProductSlug } from "../../lib/article-markdown.ts";
 import { menuOrDefault } from "@/lib/default-nav";
 import { isOilGuideLink } from "@/lib/site-link";
@@ -680,6 +681,7 @@ export const getPage = createServerFn({ method: "GET" })
 export const listArticles = createServerFn({ method: "GET" }).handler(
   async (): Promise<ArticleCard[]> => {
     const db = await readyDb();
+    await ensureMagazineImport(db);
     const rows = await db
       .select({
         slug: articles.slug,
@@ -709,6 +711,7 @@ export const getArticle = createServerFn({ method: "GET" })
   .validator((input: unknown) => z.object({ slug: z.string().min(1).max(140) }).parse(input))
   .handler(async ({ data }): Promise<ArticleDetail | null> => {
     const db = await readyDb();
+    await ensureMagazineImport(db);
     const [article] = await db
       .select()
       .from(articles)

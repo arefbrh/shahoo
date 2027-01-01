@@ -99,6 +99,7 @@ const migrationTests = [
   "src/server/catalog/admin.test.ts",
   "src/server/admin/desk.test.ts",
   "src/server/cms/content.test.ts",
+  "src/server/content/magazine-import.test.ts",
   "src/server/storefront/quote-cart-rules.test.ts",
   "src/server/payments/reversal.test.ts",
   "src/server/payments/cancellation.test.ts",
