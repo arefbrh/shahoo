@@ -1,4 +1,5 @@
 import { requireOilGuide } from "@/lib/oil-guide-access";
+import { coverProductSlug } from "../../lib/article-markdown.ts";
 import { menuOrDefault } from "@/lib/default-nav";
 import { isOilGuideLink } from "@/lib/site-link";
 import { createServerFn } from "@tanstack/react-start";
@@ -687,12 +688,20 @@ export const listArticles = createServerFn({ method: "GET" }).handler(
         authorName: articles.authorName,
         readMinutes: articles.readMinutes,
         categoryName: articleCategories.name,
+        content: articles.content,
       })
       .from(articles)
       .leftJoin(articleCategories, eq(articles.categoryId, articleCategories.id))
       .where(and(eq(articles.status, "published"), isNull(articles.deletedAt)))
-      .orderBy(desc(articles.publishedAt));
-    return rows.map((row) => ({ ...row, categoryName: row.categoryName ?? "" }));
+      .orderBy(asc(articleCategories.sortOrder), desc(articles.publishedAt));
+    const images = new Map(
+      (await loadCardsWithDb(db)).map((card) => [card.slug, card.imageUrl] as const),
+    );
+    return rows.map(({ content, ...row }) => ({
+      ...row,
+      categoryName: row.categoryName ?? "",
+      coverUrl: images.get(coverProductSlug(content) ?? "") || null,
+    }));
   },
 );
 
@@ -736,7 +745,12 @@ export const getArticle = createServerFn({ method: "GET" })
       authorName: article.authorName,
       readMinutes: article.readMinutes,
       content: article.content,
-      coverUrl: cover && isRenderableMediaUrl(cover.publicUrl) ? cover.publicUrl : null,
+      coverUrl:
+        cover && isRenderableMediaUrl(cover.publicUrl)
+          ? cover.publicUrl
+          : cards.find((card) => card.slug === coverProductSlug(article.content))?.imageUrl || null,
+      publishedAt: article.publishedAt?.toISOString() ?? null,
+      updatedAt: article.updatedAt.toISOString(),
       coverAlt: cover && isRenderableMediaUrl(cover.publicUrl) ? cover.alt : null,
       related: cards.filter((card) => idSet.has(card.id)),
     };

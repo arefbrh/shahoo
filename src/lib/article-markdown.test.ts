@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseArticle, parseInline } from "./article-markdown.ts";
+import {
+  parseArticle,
+  parseInline,
+  articleSections,
+  coverProductSlug,
+  faqEntries,
+} from "./article-markdown.ts";
 
 test("plain legacy paragraphs stay paragraphs", () => {
   const blocks = parseArticle("اول\n\nدوم");
@@ -33,4 +39,18 @@ test("bold can wrap a link and markup is never interpreted as HTML", () => {
   const [bold] = parseInline("**[x](/product/oil-argan)**");
   assert.equal(bold.type, "bold");
   assert.deepEqual(parseInline("<script>"), [{ type: "text", text: "<script>" }]);
+});
+
+test("sections, FAQ entries and cover product come from the article text", () => {
+  const source =
+    "مقدمه [روغن](/product/oil-castor)\n\n## پرسش‌های پرتکرار\n\n### سؤال؟\n\n**بله**، مفید است.\n\n## منابع\n\n- مرجع";
+  const { intro, sections } = articleSections(source);
+  assert.equal(intro.length, 1);
+  assert.deepEqual(
+    sections.map((s) => s.kind),
+    ["faq", "sources"],
+  );
+  assert.deepEqual(faqEntries(source), [{ question: "سؤال؟", answer: "بله، مفید است." }]);
+  assert.equal(coverProductSlug(source), "oil-castor");
+  assert.equal(coverProductSlug("بدون پیوند"), null);
 });

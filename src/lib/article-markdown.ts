@@ -88,3 +88,71 @@ export function parseArticle(source: string): Block[] {
   flush();
   return blocks;
 }
+
+export type SectionKind = "body" | "faq" | "notes" | "summary" | "sources" | "related";
+export type Section = { id: string; title: string; kind: SectionKind; blocks: Block[] };
+
+export function inlineText(nodes: Inline[]): string {
+  return nodes.map((n) => (n.type === "text" ? n.text : inlineText(n.children))).join("");
+}
+
+function sectionKind(title: string): SectionKind {
+  if (title.startsWith("پرسش")) return "faq";
+  if (title.startsWith("نکات") || title.includes("مراجعه")) return "notes";
+  if (title.startsWith("جمع")) return "summary";
+  if (title === "منابع") return "sources";
+  if (title.startsWith("مقاله")) return "related";
+  return "body";
+}
+
+/** Groups blocks under their <h2> so each part of an article can be styled and listed. */
+export function articleSections(source: string): { intro: Block[]; sections: Section[] } {
+  const intro: Block[] = [];
+  const sections: Section[] = [];
+  for (const block of parseArticle(source)) {
+    if (block.type === "heading" && block.level === 2) {
+      const title = inlineText(block.children);
+      sections.push({
+        id: `section-${sections.length + 1}`,
+        title,
+        kind: sectionKind(title),
+        blocks: [],
+      });
+    } else (sections.at(-1)?.blocks ?? intro).push(block);
+  }
+  return { intro, sections };
+}
+
+/** Question (<h3>) and the blocks that answer it. */
+export function faqGroups(blocks: Block[]): Array<{ question: string; answer: Block[] }> {
+  const groups: Array<{ question: string; answer: Block[] }> = [];
+  for (const block of blocks) {
+    if (block.type === "heading") {
+      groups.push({ question: inlineText(block.children), answer: [] });
+    } else groups.at(-1)?.answer.push(block);
+  }
+  return groups;
+}
+
+export function faqEntries(source: string): Array<{ question: string; answer: string }> {
+  return articleSections(source)
+    .sections.filter((section) => section.kind === "faq")
+    .flatMap((section) => faqGroups(section.blocks))
+    .map(({ question, answer }) => ({
+      question,
+      answer: answer
+        .map((b) => {
+          if (b.type === "paragraph") return inlineText(b.children);
+          if (b.type === "list") return b.items.map(inlineText).join(" ");
+          return "";
+        })
+        .join(" ")
+        .trim(),
+    }))
+    .filter((entry) => entry.answer);
+}
+
+/** The first product an article links to; its bottle photo stands in for a missing cover. */
+export function coverProductSlug(source: string): string | null {
+  return /\]\(\/product\/([a-z0-9-]+)\)/.exec(source)?.[1] ?? null;
+}
