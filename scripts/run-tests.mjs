@@ -34,6 +34,7 @@ const applicationTests = [
   "src/lib/site-link.test.ts",
   "src/lib/brand-assets.test.ts",
   "src/lib/digits.test.ts",
+  "src/lib/article-markdown.test.ts",
   "src/lib/stock-release.test.ts",
   "src/lib/cms-rules.test.ts",
   "src/lib/default-nav.test.ts",
