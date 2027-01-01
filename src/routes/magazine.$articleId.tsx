@@ -1,8 +1,10 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { ArticleBody } from "@/components/site/article-body";
 import { JsonLd } from "@/components/site/json-ld";
 import { ProductCardView } from "@/components/site/product-card";
 import { pageKicker, pageTitle } from "@/components/site/ui";
-import { articleLd, breadcrumbLd, canonicalLink, socialMeta } from "@/lib/seo";
+import { articleLd, breadcrumbLd, canonicalLink, faqLd, socialMeta } from "@/lib/seo";
+import { faqEntries } from "@/lib/article-markdown";
 import type { ProductCard } from "@/lib/store-types";
 import { getArticle } from "@/server/storefront/api";
 import { getSeoOrigin } from "@/server/seo/api";
@@ -44,6 +46,7 @@ export const Route = createFileRoute("/magazine/$articleId")({
 
 function ArticlePage() {
   const { article, origin } = Route.useLoaderData();
+  const faq = faqEntries(article.content);
   return (
     <article className="mx-auto max-w-3xl px-4 py-10">
       <JsonLd
@@ -59,27 +62,34 @@ function ArticlePage() {
           slug: article.slug,
           title: article.title,
           description: article.excerpt,
+          image: article.coverUrl,
+          publishedAt: article.publishedAt,
+          updatedAt: article.updatedAt,
+          authorName: article.authorName,
+          section: article.categoryName,
         })}
       />
-      <p className={pageKicker}>{article.categoryName}</p>
-      <h1 className={pageTitle}>{article.title}</h1>
-      <p className="mt-2 text-sm text-muted">
-        {article.authorName} · {toPersianNum(article.readMinutes)} دقیقه مطالعه
+      {faq.length ? <JsonLd data={faqLd(faq)} /> : null}
+      <header className="rounded-3xl border border-line border-t-4 border-t-gold bg-gradient-to-b from-cream to-paper p-5 sm:p-8">
+        <p className={pageKicker}>{article.categoryName}</p>
+        <h1 className={pageTitle}>{article.title}</h1>
+        <p className="mt-3 text-sm text-muted">
+          {article.authorName} · {toPersianNum(article.readMinutes)} دقیقه مطالعه
+        </p>
+        {article.coverUrl ? (
+          <img
+            src={article.coverUrl}
+            alt={article.coverAlt || article.title}
+            decoding="async"
+            className="mx-auto mt-5 h-64 w-full rounded-2xl object-contain sm:h-80"
+          />
+        ) : null}
+      </header>
+      <ArticleBody content={article.content} />
+      <p className="mt-8 rounded-2xl border border-line bg-paper p-4 text-sm leading-7 text-muted">
+        مطالب مجله برای آشنایی عمومی است و جای تشخیص و تجویز پزشک را نمی‌گیرد. در بارداری، شیردهی،
+        بیماری زمینه‌ای یا برای کودکان، پیش از مصرف با پزشک مشورت کنید.
       </p>
-      {article.coverUrl ? (
-        <img
-          src={article.coverUrl}
-          alt={article.coverAlt || article.title}
-          loading="lazy"
-          decoding="async"
-          className="mt-6 max-h-80 w-full rounded-3xl border border-line bg-paper object-contain"
-        />
-      ) : null}
-      <div className="mt-6 space-y-4 text-sm leading-8">
-        {article.content.split("\n\n").map((paragraph: string) => (
-          <p key={paragraph.slice(0, 20)}>{paragraph}</p>
-        ))}
-      </div>
       {article.related.length ? (
         <div className="mt-10">
           <h2 className="mb-4 font-bold text-forest">محصولات مرتبط</h2>

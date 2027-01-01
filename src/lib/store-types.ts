@@ -173,13 +173,15 @@ export type ArticleCard = {
   categoryName: string;
   authorName: string;
   readMinutes: number;
+  coverUrl: string | null;
 };
 
 export type ArticleDetail = ArticleCard & {
   seoTitle: string;
   seoDescription: string;
   content: string;
-  coverUrl: string | null;
+  publishedAt: string | null;
+  updatedAt: string;
   coverAlt: string | null;
   related: ProductCard[];
 };
@@ -199,7 +201,7 @@ export type HomeData = {
   sections: HomeSection[];
   categories: CategoryCard[];
   products: ProductCard[];
-  articles: ArticleCard[];
+  articles: Omit<ArticleCard, "coverUrl">[];
   story: { title: string; about: string; philosophy: string };
 };
 

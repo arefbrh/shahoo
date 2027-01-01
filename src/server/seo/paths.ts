@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { ensureSeed } from "../db/seed";
+import { ensureMagazineImport } from "../content/magazine-import.ts";
 import { categoryPath, ROOT_PAGES, type SitemapEntry } from "../../lib/seo.ts";
 import { articles, productCategories, products, sitePages } from "../db/schema";
 
@@ -13,6 +14,7 @@ function newest(dates: Date[]): Date | null {
 export async function publicEntries(): Promise<SitemapEntry[]> {
   await ensureSeed();
   const db = await getDb();
+  await ensureMagazineImport(db);
   const [productRows, articleRows, pageRows] = await Promise.all([
     // A product in a hidden category answers 404, so it must not be listed.
     db

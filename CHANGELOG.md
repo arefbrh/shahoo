@@ -2,6 +2,13 @@
 
 Newest first. Older entries describe their own date; current state is in [docs/STATUS.md](docs/STATUS.md).
 
+## 2027-01-01 — magazine: 40 articles, article design and SEO
+
+- Articles render as styled sections (headings, table of contents, FAQ, summary, sources, related links) and the magazine index is grouped by topic.
+- Article pages carry richer Article JSON-LD and FAQPage JSON-LD; an article without a cover uses the photo of the first product it links to.
+- By the owner's request 40 edited articles are published by a one-time import that runs on the first magazine visit after the Production deploy.
+- Search indexing is unchanged (`SEARCH_INDEXING` is still unset).
+
 ## 2026-12-29 — product photos for 18 oils
 
 - The storefront, product page and cart show the owner-approved bottle photos in `public/assets/products/` for 18 oils. An image attached in the admin desk still wins; no database change.

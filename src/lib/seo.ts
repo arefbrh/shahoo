@@ -380,15 +380,40 @@ export function articleLd(input: {
   slug: string;
   title: string;
   description: string;
+  image?: string | null;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+  authorName?: string;
+  section?: string;
 }) {
   const url = absoluteUrl(input.origin, `/magazine/${input.slug}`);
+  const image = input.image ? productImage(input.origin, input.image) : null;
+  const logo = absoluteUrl(input.origin, "/assets/brand/shahoo-logo-primary.png");
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: input.title,
     description: input.description,
     inLanguage: "fa",
+    ...(image ? { image } : {}),
+    ...(input.publishedAt ? { datePublished: input.publishedAt } : {}),
+    ...(input.updatedAt ? { dateModified: input.updatedAt } : {}),
+    ...(input.authorName ? { author: { "@type": "Organization", name: input.authorName } } : {}),
+    ...(input.section ? { articleSection: input.section } : {}),
+    publisher: { "@type": "Organization", name: "شاهو", ...(logo ? { logo } : {}) },
     ...(url ? { mainEntityOfPage: url } : {}),
+  };
+}
+
+export function faqLd(entries: Array<{ question: string; answer: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: entries.map((entry) => ({
+      "@type": "Question",
+      name: entry.question,
+      acceptedAnswer: { "@type": "Answer", text: entry.answer },
+    })),
   };
 }
 
